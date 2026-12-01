@@ -764,8 +764,27 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                     ],
                   ))),
             ),
+            if (deckHeight > 0)
+              Positioned(
+                key: const ValueKey('laptop-deck'),
+                left: mq.padding.left,
+                top: split.deckTop,
+                width: mq.size.width - mq.padding.left - mq.padding.right,
+                height: deckHeight,
+                child: LaptopDeck(
+                  ffi: gFFI,
+                  onMenu: _showLaptopMenu,
+                  onDisplay: _laptopDisplay,
+                  onToggleKeys: _toggleLaptopKeys,
+                  keysHidden: _laptopKeysHidden,
+                  portrait: split.portrait,
+                  compact: split.compact,
+                  trackpad: _laptopTrackpad,
+                ),
+              ),
             // While the computer's screen changes shape the picture jumps
-            // about: cover it.
+            // about: cover it. Last in the list, so that it coming and going
+            // does not make Flutter rebuild the deck and lose its state.
             if (_screenMatch.resizing)
               Positioned(
                 left: 0,
@@ -781,23 +800,6 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                     child: CircularProgressIndicator(
                         strokeWidth: 3, color: Colors.white70),
                   ),
-                ),
-              ),
-            if (deckHeight > 0)
-              Positioned(
-                left: mq.padding.left,
-                top: split.deckTop,
-                width: mq.size.width - mq.padding.left - mq.padding.right,
-                height: deckHeight,
-                child: LaptopDeck(
-                  ffi: gFFI,
-                  onMenu: _showLaptopMenu,
-                  onDisplay: _laptopDisplay,
-                  onToggleKeys: _toggleLaptopKeys,
-                  keysHidden: _laptopKeysHidden,
-                  portrait: split.portrait,
-                  compact: split.compact,
-                  trackpad: _laptopTrackpad,
                 ),
               ),
           ])),
@@ -854,15 +856,8 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         const PopupMenuDivider(),
         PopupMenuItem<String>(
             value: 'match',
-            child: Row(children: [
-              Icon(
-                  _laptopMatchScreen
-                      ? Icons.check_box
-                      : Icons.check_box_outline_blank,
-                  size: 18),
-              const SizedBox(width: 10),
-              const Text('Fit computer screen to phone'),
-            ])),
+            child: Text(
+                'Fit computer screen to phone: ${_laptopMatchScreen ? 'on' : 'off'}\u2026')),
       ],
     );
     if (!mounted || choice == null) return;
@@ -889,12 +884,98 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         _showLaptopTrackpadMenu(pos);
         break;
       case 'match':
-        setLaptopMatchScreen(!_laptopMatchScreen);
-        setState(() => _laptopMatchScreen = !_laptopMatchScreen);
+        _showLaptopHelperDialog();
         break;
       default:
         _setLaptopMode(choice);
     }
+  }
+
+  // Where this computer's screen helper is, its key, and the on/off switch.
+  void _showLaptopHelperDialog() async {
+    final host = TextEditingController(text: _screenMatch.host ?? '');
+    final key = TextEditingController(text: _screenMatch.key);
+    var on = _laptopMatchScreen;
+    String? hostError, keyError;
+    // The phone's own keyboard is switched off during a session.
+    gFFI.invokeMethod("enable_soft_keyboard", true);
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: const Text('Fit computer screen to phone'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                    'Removes the black bars. It needs the FoldDesk screen '
+                    'helper on the computer, on the same Wi-Fi or a private '
+                    'network. The helper\'s installer shows the address and '
+                    'the key.',
+                    style: TextStyle(fontSize: 13)),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('On'),
+                  value: on,
+                  onChanged: (v) => setDialog(() => on = v),
+                ),
+                TextField(
+                  controller: host,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                      labelText: 'Computer\'s address',
+                      hintText: '192.168.1.20',
+                      errorText: hostError),
+                ),
+                TextField(
+                  controller: key,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  keyboardType: TextInputType.visiblePassword,
+                  decoration:
+                      InputDecoration(labelText: 'Key', errorText: keyError),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(translate('Cancel'))),
+            TextButton(
+                onPressed: () {
+                  final h = host.text.trim();
+                  final k = key.text.trim().toLowerCase();
+                  hostError = (h.isEmpty && !on) || LaptopScreenMatch.validHost(h)
+                      ? null
+                      : 'An address like 192.168.1.20 or my-mac.local';
+                  keyError = LaptopScreenMatch.validKey(k)
+                      ? null
+                      : 'Letters and digits only';
+                  if (hostError != null || keyError != null) {
+                    setDialog(() {});
+                    return;
+                  }
+                  Navigator.of(ctx).pop(true);
+                },
+                child: Text(translate('OK'))),
+          ],
+        ),
+      ),
+    );
+    gFFI.invokeMethod("enable_soft_keyboard", false);
+    final h = host.text.trim();
+    final k = key.text.trim().toLowerCase();
+    host.dispose();
+    key.dispose();
+    if (saved != true || !mounted) return;
+    await _screenMatch.save(h, k);
+    await setLaptopMatchScreen(on);
+    if (mounted) setState(() => _laptopMatchScreen = on);
   }
 
   void _showLaptopTrackpadMenu(Offset pos) async {

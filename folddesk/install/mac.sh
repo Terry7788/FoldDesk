@@ -141,7 +141,13 @@ cat > "$PLIST" <<PLIST
 </dict></plist>
 PLIST
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
+# launchd needs a moment to let go of a job that was just stopped; starting it too soon is refused.
+started=no
+for _ in 1 2 3 4 5 6; do
+  if launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null; then started=yes; break; fi
+  sleep 2
+done
+[ "$started" = yes ] || { echo "macOS would not start the helper. Log out and in again, then run this script once more."; exit 1; }
 sleep 3
 if curl -fsS -m 3 "http://127.0.0.1:$PORT/?k=$(cat "$KEY_FILE")" >/dev/null; then
   step "The screen helper is running"

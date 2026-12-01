@@ -1,8 +1,11 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-  - name: Feature Request
-    url: https://github.com/rustdesk/rustdesk/discussions/categories/feature-request
-    about: Discuss ideas for new features or enhancements, it will be converted to GitHub issue when we commit to building those changes or are helping a community member contribute their own changes
-  - name: Ask a question
-    url: https://github.com/rustdesk/rustdesk/discussions/category_choices
-    about: Ask questions and discuss with other community members.
+  - name: Step-by-step install guide and common fixes
+    url: https://github.com/Terry7788/FoldDesk/blob/folddesk/folddesk/docs/INSTALL.md
+    about: Most set-up problems (black picture, keys not working, wrong password) are answered here.
+  - name: Report a security problem privately
+    url: https://github.com/Terry7788/FoldDesk/security/advisories/new
+    about: Please do not open a public issue for a vulnerability.
+  - name: A problem in RustDesk itself
+    url: https://github.com/rustdesk/rustdesk/issues
+    about: Connection, login, file transfer and the computer-side app are RustDesk's. FoldDesk only adds laptop mode.

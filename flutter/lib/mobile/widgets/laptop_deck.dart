@@ -171,8 +171,9 @@ LaptopSplit? laptopSplit(MediaQueryData mq, String mode,
         .any((f) => f.state == ui.DisplayFeatureState.postureHalfOpened);
     if (beside && !bent) {
       final top = mq.size.height - mq.padding.bottom - _kSideDeck;
-      if (top - mq.padding.top >= _kMinHalf)
+      if (top - mq.padding.top >= _kMinHalf) {
         return LaptopSplit(top, top, false);
+      }
     }
     return LaptopSplit(fold.top, fold.bottom, false);
   }
@@ -925,6 +926,12 @@ class _TrackpadState extends State<_Trackpad> {
     }
     _pointers[e.pointer] = e.position;
     if (_pointers.length > _maxPointers) _maxPointers = _pointers.length;
+    // A second finger means a scroll or a right-click, not a drag: let go of
+    // the button that the touch after a tap pressed.
+    if (_dragging && _pointers.length > 1) {
+      _dragging = false;
+      inputModel.sendMouse('up', MouseButtons.left);
+    }
     setState(() {});
   }
 
@@ -966,7 +973,7 @@ class _TrackpadState extends State<_Trackpad> {
     if (_dragging) {
       _dragging = false;
       await inputModel.sendMouse('up', MouseButtons.left);
-      widget.afterClick();
+      if (mounted) widget.afterClick();
       return;
     }
     if (!wasTap) return;
@@ -979,7 +986,8 @@ class _TrackpadState extends State<_Trackpad> {
     } else if (_maxPointers == 3) {
       await inputModel.tap(MouseButtons.wheel);
     }
-    widget.afterClick();
+    // Not after the deck has gone: it has already cleared the modifiers.
+    if (mounted) widget.afterClick();
   }
 
   @override
@@ -1015,14 +1023,21 @@ class _TrackpadState extends State<_Trackpad> {
 /// for the picture, so the whole desktop fills it with no bars.
 ///
 /// This needs the `vdisplay` helper on the computer (folddesk/vdisplay in this
-/// repo), which listens on port 21120, and a connection made by IP address,
-/// not by RustDesk ID. Without either, nothing happens. The request is
+/// repo), which listens on port 21120 on a private network. The helper's
+/// address and key are entered once per computer; without them, and with a
+/// session opened by RustDesk ID, nothing is sent. The request is
 /// repeated every 30 seconds; the helper puts the computer's own size back
 /// when they stop.
 class LaptopScreenMatch {
   static const _port = 21120;
 
-  final String? host;
+  /// The RustDesk ID or address the session was opened with.
+  final String id;
+
+  /// Where the helper is, and its key. Saved per computer. Without a saved
+  /// address, a session opened by IP address uses that address and no key.
+  String? host;
+  String key = '';
 
   /// The helper answered: the computer's screen follows the phone.
   bool ok = false;
@@ -1034,6 +1049,7 @@ class LaptopScreenMatch {
 
   Size? _area;
   String? _sent;
+  int _failures = 0;
   Timer? _debounce;
   Timer? _beat;
   // The cover's five-second limit, and the short wait once the new shape has
@@ -1041,7 +1057,36 @@ class LaptopScreenMatch {
   Timer? _cover;
   Timer? _lift;
 
-  LaptopScreenMatch(String id) : host = _hostOf(id);
+  LaptopScreenMatch(this.id) {
+    _load();
+  }
+
+  String get _hostOption => 'laptop-helper-host:$id';
+  String get _keyOption => 'laptop-helper-key:$id';
+
+  void _load() {
+    final saved = bind.mainGetLocalOption(key: _hostOption);
+    host = validHost(saved) ? saved : _hostOf(id);
+    final k = bind.mainGetLocalOption(key: _keyOption);
+    key = validKey(k) ? k : '';
+  }
+
+  /// A host name or IPv4 address and nothing else: it goes into a URL.
+  static bool validHost(String h) =>
+      h.length <= 253 &&
+      RegExp(r'^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$').hasMatch(h);
+
+  static bool validKey(String k) => RegExp(r'^[a-z0-9]{0,64}$').hasMatch(k);
+
+  /// Remember where this computer's helper is. An empty [newHost] forgets it.
+  Future<void> save(String newHost, String newKey) async {
+    home();
+    await bind.mainSetLocalOption(
+        key: _hostOption, value: validHost(newHost) ? newHost : '');
+    await bind.mainSetLocalOption(
+        key: _keyOption, value: validKey(newKey) ? newKey : '');
+    _load();
+  }
 
   static String? _hostOf(String id) {
     final h = id.split('/').first.split(':').first;
@@ -1050,7 +1095,7 @@ class LaptopScreenMatch {
 
   // A desktop of about a million pixels in the area's shape, so that text
   // stays readable on the phone, and never under 1024 wide or 680 high.
-  static String _query(Size area) {
+  static Map<String, String> _query(Size area) {
     final a = area.width / area.height;
     var w = math.sqrt(1.0e6 * a), h = math.sqrt(1.0e6 / a);
     if (h < 680) {
@@ -1063,7 +1108,7 @@ class LaptopScreenMatch {
     }
     even(double v, int lo, int hi) =>
         (v / 2).round().clamp(lo ~/ 2, hi ~/ 2) * 2;
-    return 'w=${even(w, 800, 2560)}&h=${even(h, 600, 1600)}';
+    return {'w': '${even(w, 800, 2560)}', 'h': '${even(h, 600, 1600)}'};
   }
 
   /// The picture has this much room (in dp). Safe to call on every build.
@@ -1107,10 +1152,18 @@ class LaptopScreenMatch {
     }
   }
 
-  Future<bool> _get(String path) async {
+  Future<bool> _get(String path, [Map<String, String> query = const {}]) async {
+    final h = host;
+    if (h == null) return false;
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
     try {
-      final req = await client.getUrl(Uri.parse('http://$host:$_port$path'));
+      final uri = Uri(
+          scheme: 'http',
+          host: h,
+          port: _port,
+          path: path,
+          queryParameters: {...query, if (key.isNotEmpty) 'k': key});
+      final req = await client.getUrl(uri);
       final res = await req.close().timeout(const Duration(seconds: 4));
       await res.drain();
       return res.statusCode == 200;
@@ -1125,15 +1178,26 @@ class LaptopScreenMatch {
     final area = _area;
     if (area == null) return;
     final query = _query(area);
-    final same = query == _sent;
-    final good = await _get('/size?$query');
+    final size = '${query['w']}x${query['h']}';
+    final same = size == _sent;
+    final good = await _get('/size', query);
     if (_area == null) return; // home() was called meanwhile
-    _sent = good ? query : null;
+    _beat?.cancel();
+    if (good) {
+      _failures = 0;
+      _sent = size;
+      _beat = Timer(const Duration(seconds: 30), _send);
+    } else if (ok && ++_failures < 3) {
+      // One lost request must not end it: the helper would go back to its own
+      // size after 90 seconds and nothing here would ask again.
+      _beat = Timer(const Duration(seconds: 5), _send);
+      return;
+    } else {
+      // No helper there (or the wrong key): do not keep knocking.
+      _sent = null;
+    }
     // Nothing will change on the computer: no helper, or already this size.
     if (!good || same) _uncover();
-    _beat?.cancel();
-    // No helper there (another computer): do not keep knocking.
-    if (good) _beat = Timer(const Duration(seconds: 30), _send);
     if (good != ok) {
       ok = good;
       onChange?.call();
@@ -1149,6 +1213,7 @@ class LaptopScreenMatch {
     _lift = null;
     resizing = false;
     _area = null;
+    _failures = 0;
     if (_sent != null) {
       _sent = null;
       _get('/home');

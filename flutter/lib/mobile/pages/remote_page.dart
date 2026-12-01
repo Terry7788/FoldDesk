@@ -25,6 +25,7 @@ import '../../models/shortcut_model.dart';
 import '../../utils/image.dart';
 import '../widgets/dialog.dart';
 import '../widgets/custom_scale_widget.dart';
+import '../widgets/laptop_deck.dart';
 
 final initText = '1' * 1024;
 
@@ -103,6 +104,31 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   final FocusNode _mobileFocusNode = FocusNode();
   final FocusNode _physicalFocusNode = FocusNode();
   var _showEdit = false; // use soft keyboard
+
+  // Laptop mode (foldables): remote picture above the fold, keyboard and
+  // trackpad below it. See ../widgets/laptop_deck.dart.
+  String _laptopMode = getLaptopMode();
+  bool _laptopKeysHidden = false;
+  // "Picture only": the normal layout until the toolbar's laptop button.
+  bool _laptopSuspended = false;
+  bool _laptopCompact = false;
+  bool _laptopMatchScreen = getLaptopMatchScreen();
+  String _laptopTrackpad = getLaptopTrackpad();
+  late final LaptopScreenMatch _screenMatch = LaptopScreenMatch(widget.id)
+    ..onChange = () {
+      if (!mounted) return;
+      // The cover is lifting: fit the picture to its area once more, in case
+      // the new size arrived while the area was still changing.
+      if (!_screenMatch.resizing) {
+        gFFI.canvasModel.updateViewStyle();
+        // And ask for a whole new picture. A still desktop sends nothing
+        // after the first picture of the new size, so if that one was lost
+        // the area stayed black until something on the computer moved.
+        _refreshLaptopPicture();
+        Timer(const Duration(milliseconds: 1500), _refreshLaptopPicture);
+      }
+      setState(() {});
+    };
 
   Worker? _waylandKeyboardGateWorker;
   bool _waylandKeyboardGateInitialized = false;
@@ -214,6 +240,8 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     gFFI.dialogManager.dismissAll();
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
         overlays: SystemUiOverlay.values);
+    gFFI.canvasModel.setLaptopViewSize(null, update: false);
+    _screenMatch.dispose();
     WakelockManager.disable(_uniqueKey);
     await keyboardSubscription.cancel();
     removeSharedStates(widget.id);
@@ -494,6 +522,25 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         keyboardVisibilityController.isVisible && _showEdit;
     final showActionButton = !_showBar || keyboardIsVisible || _showGestureHelp;
 
+    final mq = MediaQuery.of(context);
+    final split = (isWebDesktop || _laptopSuspended)
+        ? null
+        : laptopSplit(mq, _laptopMode,
+            aspect: _remoteAspect,
+            deck: (_screenMatch.ok ||
+                    laptopUsesFixedDeck(mq.size.width, _laptopTrackpad))
+                ? laptopFixedDeck(mq.size.width, _laptopTrackpad)
+                : null,
+            trackpad: _laptopTrackpad);
+    if (split != null) {
+      return _buildLaptop(mq, split);
+    }
+    _screenMatch.home();
+    if (gFFI.canvasModel.laptopMode) {
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => gFFI.canvasModel.setLaptopViewSize(null));
+    }
+
     return WillPopScope(
       onWillPop: () async {
         clientClose(sessionId, gFFI);
@@ -583,8 +630,304 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     );
   }
 
+  void _setLaptopMode(String mode) {
+    setLaptopMode(mode);
+    setState(() => _laptopMode = mode);
+  }
+
+  // Width over height of the remote screen being shown.
+  double get _remoteAspect {
+    final r = gFFI.ffiModel.rect;
+    return (r == null || r.width <= 0 || r.height <= 0)
+        ? 16 / 9
+        : r.width / r.height;
+  }
+
+  // Next screen of the remote computer, or the display settings if it has
+  // only one.
+  void _laptopDisplay() {
+    final pi = gFFI.ffiModel.pi;
+    final count = pi.displays.length;
+    if (count > 1) {
+      final current = pi.currentDisplay;
+      openMonitorInTheSameTab(
+          current == kAllDisplayValue ? 0 : (current + 1) % count, gFFI, pi);
+    } else {
+      showOptions(context, widget.id, gFFI.dialogManager);
+    }
+  }
+
+  // Tell the computer how much room its picture has in this layout.
+  void _matchLaptopScreen(MediaQueryData mq, LaptopSplit split) {
+    if (!_laptopMatchScreen || gFFI.ffiModel.pi.isSet.isFalse) {
+      _screenMatch.home();
+      return;
+    }
+    final width = mq.size.width - mq.padding.left - mq.padding.right;
+    final usable = mq.size.height - mq.padding.top - mq.padding.bottom;
+    final Size area;
+    if (!split.portrait) {
+      area = Size(width, split.top - mq.padding.top);
+    } else if (split.compact) {
+      area = Size(width, split.top - mq.padding.top);
+    } else {
+      area =
+          Size(width, usable - laptopFixedDeck(mq.size.width, _laptopTrackpad));
+    }
+    _screenMatch.want(area);
+    _screenMatch.seen(_remoteAspect);
+  }
+
+  void _refreshLaptopPicture() {
+    if (!mounted) return;
+    final display = gFFI.ffiModel.pi.currentDisplay;
+    bind.sessionRefresh(
+        sessionId: sessionId, display: display == kAllDisplayValue ? 0 : display);
+  }
+
+  void _toggleLaptopKeys() =>
+      setState(() => _laptopKeysHidden = !_laptopKeysHidden);
+
+  // The remote picture for laptop mode. It reports its own size, so that the
+  // picture is fitted to this area and not to the whole screen.
+  Widget _laptopPicture() {
+    return LayoutBuilder(builder: (ctx, constraints) {
+      final size = constraints.biggest;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          gFFI.canvasModel.setLaptopViewSize(size, fill: _laptopCompact);
+        }
+      });
+      return ClipRect(
+        child: Container(
+          color: Colors.black,
+          child: inputModel.isPhysicalMouse.value
+              ? getBodyForLaptop()
+              : RawTouchGestureDetectorRegion(
+                  child: getBodyForLaptop(),
+                  ffi: gFFI,
+                ),
+        ),
+      );
+    });
+  }
+
+  Widget _buildLaptop(MediaQueryData mq, LaptopSplit split) {
+    // No soft keyboard and no toolbar in this layout: the deck replaces both.
+    if (_showEdit) {
+      _showEdit = false;
+      gFFI.invokeMethod("enable_soft_keyboard", false);
+    }
+    _laptopCompact = split.compact;
+    _matchLaptopScreen(mq, split);
+    final deckHeight = mq.size.height - split.deckTop - mq.padding.bottom;
+    return WillPopScope(
+      onWillPop: () async {
+        clientClose(sessionId, gFFI);
+        return false;
+      },
+      child: Scaffold(
+          backgroundColor: Colors.black,
+          resizeToAvoidBottomInset: false,
+          // Same connecting / first-image overlays as the normal layout.
+          bottomNavigationBar: Obx(() => Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  gFFI.ffiModel.pi.isSet.isTrue &&
+                          gFFI.ffiModel.waitForFirstImage.isTrue
+                      ? emptyOverlay(MyTheme.canvasColor)
+                      : Offstage(),
+                  gFFI.ffiModel.pi.isSet.isFalse
+                      ? emptyOverlay(MyTheme.canvasColor)
+                      : Offstage(),
+                ],
+              )),
+          // The overlays above shrink the body to nothing while connecting, so
+          // both halves are placed by hand instead of in a Column.
+          body: Stack(clipBehavior: Clip.hardEdge, children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              width: mq.size.width,
+              height: split.top,
+              child: Obx(() => getRawPointerAndKeyBody(Overlay(
+                    initialEntries: [
+                      OverlayEntry(builder: (context) {
+                        return Container(
+                          color: kColorCanvas,
+                          child: SafeArea(
+                            bottom: false,
+                            child: _laptopPicture(),
+                          ),
+                        );
+                      })
+                    ],
+                  ))),
+            ),
+            // While the computer's screen changes shape the picture jumps
+            // about: cover it.
+            if (_screenMatch.resizing)
+              Positioned(
+                left: 0,
+                top: 0,
+                width: mq.size.width,
+                height: split.top,
+                child: Container(
+                  color: Colors.black,
+                  alignment: Alignment.center,
+                  child: const SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 3, color: Colors.white70),
+                  ),
+                ),
+              ),
+            if (deckHeight > 0)
+              Positioned(
+                left: mq.padding.left,
+                top: split.deckTop,
+                width: mq.size.width - mq.padding.left - mq.padding.right,
+                height: deckHeight,
+                child: LaptopDeck(
+                  ffi: gFFI,
+                  onMenu: _showLaptopMenu,
+                  onDisplay: _laptopDisplay,
+                  onToggleKeys: _toggleLaptopKeys,
+                  keysHidden: _laptopKeysHidden,
+                  portrait: split.portrait,
+                  compact: split.compact,
+                  trackpad: _laptopTrackpad,
+                ),
+              ),
+          ])),
+    );
+  }
+
+  // The remote picture and pointer only: the deck replaces the on-screen
+  // helpers of the normal layout.
+  Widget getBodyForLaptop() {
+    return Stack(fit: StackFit.expand, children: [
+      ImagePaint(ffiModel: gFFI.ffiModel),
+      Positioned(
+        top: 10,
+        right: 10,
+        child: QualityMonitor(gFFI.qualityMonitorModel),
+      ),
+      if (showCursorPaint) CursorPaint(widget.id),
+    ]);
+  }
+
+  void _showLaptopMenu(Offset pos) async {
+    modeItem(String label, String mode) => PopupMenuItem<String>(
+        value: mode,
+        child: Row(children: [
+          Icon(
+              _laptopMode == mode
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              size: 18),
+          const SizedBox(width: 10),
+          Text(label),
+        ]));
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(pos.dx, pos.dy, pos.dx, pos.dy),
+      elevation: 8,
+      items: [
+        PopupMenuItem(value: 'close', child: Text(translate('Disconnect'))),
+        PopupMenuItem(
+            value: 'display', child: Text(translate('Display Settings'))),
+        if (gFFI.ffiModel.pi.displays.length > 1)
+          const PopupMenuItem(value: 'next', child: Text('Next screen')),
+        const PopupMenuItem(value: 'actions', child: Text('More actions')),
+        PopupMenuItem(
+            value: 'keys',
+            child: Text(_laptopKeysHidden ? 'Show keys' : 'Hide keys')),
+        const PopupMenuItem(value: 'picture', child: Text('Picture only')),
+        const PopupMenuItem(
+            value: 'trackpad', child: Text('Trackpad position\u2026')),
+        const PopupMenuDivider(),
+        modeItem('Laptop mode: when half folded', kLaptopModeAuto),
+        modeItem('Laptop mode: always', kLaptopModeOn),
+        modeItem('Laptop mode: off', kLaptopModeOff),
+        const PopupMenuDivider(),
+        PopupMenuItem<String>(
+            value: 'match',
+            child: Row(children: [
+              Icon(
+                  _laptopMatchScreen
+                      ? Icons.check_box
+                      : Icons.check_box_outline_blank,
+                  size: 18),
+              const SizedBox(width: 10),
+              const Text('Fit computer screen to phone'),
+            ])),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'close':
+        clientClose(sessionId, gFFI);
+        break;
+      case 'display':
+        showOptions(context, widget.id, gFFI.dialogManager);
+        break;
+      case 'actions':
+        showActions(widget.id);
+        break;
+      case 'next':
+        _laptopDisplay();
+        break;
+      case 'keys':
+        _toggleLaptopKeys();
+        break;
+      case 'picture':
+        setState(() => _laptopSuspended = true);
+        break;
+      case 'trackpad':
+        _showLaptopTrackpadMenu(pos);
+        break;
+      case 'match':
+        setLaptopMatchScreen(!_laptopMatchScreen);
+        setState(() => _laptopMatchScreen = !_laptopMatchScreen);
+        break;
+      default:
+        _setLaptopMode(choice);
+    }
+  }
+
+  void _showLaptopTrackpadMenu(Offset pos) async {
+    item(String label, String value) => PopupMenuItem<String>(
+        value: value,
+        child: Row(children: [
+          Icon(
+              _laptopTrackpad == value
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              size: 18),
+          const SizedBox(width: 10),
+          Text(label),
+        ]));
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(pos.dx, pos.dy, pos.dx, pos.dy),
+      elevation: 8,
+      items: [
+        item('Trackpad: automatic', kLaptopTrackpadAuto),
+        item('Trackpad: right of the keys', kLaptopTrackpadRight),
+        item('Trackpad: left of the keys', kLaptopTrackpadLeft),
+        item('Trackpad: below the keys', kLaptopTrackpadBelow),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    setLaptopTrackpad(choice);
+    setState(() => _laptopTrackpad = choice);
+  }
+
   bool _handleLocalKeyEvent(KeyEvent event) => handleMobileLocalKeyEvent(event,
-      remoteFocused: _physicalFocusNode.hasPrimaryFocus, inputModel: inputModel);
+      remoteFocused: _physicalFocusNode.hasPrimaryFocus,
+      inputModel: inputModel);
 
   Widget getRawPointerAndKeyBody(Widget child) {
     final ffiModel = Provider.of<FfiModel>(context);
@@ -686,6 +1029,25 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                         showActions(widget.id);
                       },
                     ),
+                    if (!isWebDesktop &&
+                        laptopSplit(MediaQuery.of(context), kLaptopModeOn) !=
+                            null)
+                      IconButton(
+                        color: Colors.white,
+                        icon: Icon(Icons.laptop_chromebook),
+                        tooltip: 'Laptop mode',
+                        onPressed: () {
+                          _showEdit = false;
+                          _laptopSuspended = false;
+                          if (laptopSplit(
+                                  MediaQuery.of(context), _laptopMode) ==
+                              null) {
+                            _setLaptopMode(kLaptopModeOn);
+                          } else {
+                            setState(() {});
+                          }
+                        },
+                      ),
                   ]),
           Obx(() => IconButton(
                 color: Colors.white,

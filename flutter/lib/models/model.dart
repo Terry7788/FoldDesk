@@ -2336,7 +2336,22 @@ class CanvasModel with ChangeNotifier {
   static double get bottomToEdge =>
       isDesktop ? windowBorderWidth + kDragToResizeAreaPadding.bottom : 0;
 
+  // Laptop mode (foldables): the remote picture only gets the area above the
+  // fold, and is always scaled to fit it. Set by the mobile remote page.
+  // With fill (the narrow cover screen) the picture is scaled to cover the
+  // area instead: its sides are cut off and it follows the pointer.
+  Size? _laptopViewSize;
+  bool _laptopFill = false;
+  bool get laptopMode => _laptopViewSize != null;
+  void setLaptopViewSize(Size? size, {bool update = true, bool fill = false}) {
+    if (_laptopViewSize == size && _laptopFill == fill) return;
+    _laptopViewSize = size;
+    _laptopFill = fill;
+    if (update) updateViewStyle();
+  }
+
   Size getSize() {
+    if (_laptopViewSize != null) return _laptopViewSize!;
     final mediaData = MediaQueryData.fromView(ui.window);
     final size = mediaData.size;
     // If minimized, w or h may be negative here.
@@ -2375,6 +2390,7 @@ class CanvasModel with ChangeNotifier {
 
   // mobile only
   double getAdjustY() {
+    if (_laptopViewSize != null) return 0;
     final bottom =
         parent.target?.cursorModel.keyHelpToolsRectToAdjustCanvas?.bottom ?? 0;
     return max(bottom - MediaQueryData.fromView(ui.window).padding.top, 0);
@@ -2433,6 +2449,11 @@ class CanvasModel with ChangeNotifier {
       } else if (_scale != 0 && style == kRemoteViewStyleCustom) {
         _scale /= _devicePixelRatio;
       }
+    }
+    if (laptopMode && displayWidth > 0 && displayHeight > 0) {
+      final sw = size.width / displayWidth;
+      final sh = size.height / displayHeight;
+      _scale = _laptopFill ? max(sw, sh) : min(sw, sh);
     }
     _resetCanvasOffset(displayWidth, displayHeight);
     final overflow = _x < 0 || y < 0;

@@ -14,6 +14,10 @@
 # It never asks for your password, never uses sudo, and sends nothing anywhere.
 set -euo pipefail
 
+# Everything is inside main(), run on the last line: a download cut off half way then does nothing at all,
+# and nothing the script starts can swallow part of the script when it is piped into bash.
+main() {
+
 REPO_RAW="https://raw.githubusercontent.com/Terry7788/FoldDesk/folddesk"
 LABEL="io.github.terry7788.folddesk.vdisplay"
 HELPER_DIR="$HOME/Library/Application Support/folddesk-vdisplay"
@@ -156,3 +160,6 @@ else
   echo "The helper did not start. See $LOG"
   exit 1
 fi
+}
+
+main "$@" < /dev/null

@@ -111,7 +111,13 @@ clang -fobjc-arc -Wall -O2 -framework Cocoa -framework CoreGraphics -o "$HELPER_
 KEY_FILE="$HELPER_DIR/key"
 if [ ! -s "$KEY_FILE" ]; then
   # No look-alike characters (0/o, 1/l/i): it is typed on a phone.
-  (umask 077; LC_ALL=C tr -dc 'abcdefghjkmnpqrstuvwxyz23456789' < /dev/urandom | head -c 8 > "$KEY_FILE")
+  key=""
+  while [ ${#key} -lt 8 ]; do
+    # A fixed amount of random data, so that no command in the pipe is cut off early (which "pipefail" treats
+    # as a failure).
+    key=$(head -c 512 /dev/urandom | LC_ALL=C tr -dc 'abcdefghjkmnpqrstuvwxyz23456789' | cut -c1-8)
+  done
+  (umask 077; printf '%s' "$key" > "$KEY_FILE")
 fi
 chmod 600 "$KEY_FILE"
 cat > "$PLIST" <<PLIST

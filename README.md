@@ -2,122 +2,129 @@
   <img src="folddesk/readme/hero.png" width="100%" alt="FoldDesk. Remote desktop for foldables: your computer's screen on top, a real keyboard and trackpad below. Open source, designed for Galaxy Z Fold 8, works on any Android device.">
 </p>
 
+<p align="center">
+  <a href="../../releases/latest/download/FoldDesk.apk"><img src="folddesk/readme/download.svg" width="330" alt="Download FoldDesk for Android"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="folddesk/docs/INSTALL.md">Step-by-step guide</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="../../releases">All releases</a>
+</p>
+
 **Open source. Designed for Galaxy Z Fold 8 users, works on any Android device.**
 
-FoldDesk is remote desktop with a **laptop mode**. It is a fork of the open-source
-[RustDesk](https://github.com/rustdesk/rustdesk) Android app: everything RustDesk does still works, and FoldDesk
-adds the laptop layouts.
+FoldDesk is a remote desktop app with a **laptop mode**: the computer you are controlling fills the top of the
+screen, and a real keyboard and trackpad sit below it. It is a fork of the open-source
+[RustDesk](https://github.com/rustdesk/rustdesk) Android app, so it connects to any computer running RustDesk.
 
 <p align="center">
   <img src="folddesk/readme/layouts.png" width="100%" alt="Three layouts, picked automatically. Opened like a book: full PC keyboard with the trackpad beside it. Turned on its side: screen above, keys below. Cover screen, or any phone: phone-style keys.">
 </p>
 
-FoldDesk is an independent community project. It is not made, endorsed or supported by the RustDesk team. Report
-FoldDesk problems [here](../../issues), not to RustDesk.
-
-## Install in three steps
+## Install
 
 <p align="center">
   <img src="folddesk/readme/steps.svg" width="100%" alt="1. Phone: download FoldDesk, open the file, tap Install. 2. Computer: install RustDesk, set a password, note the ID. 3. Connect: type the ID; laptop mode starts by itself.">
 </p>
 
-You need two things: FoldDesk on the phone, and the normal RustDesk on the computer you want to control.
-No account, no sign-up, no Tailscale or VPN needed.
+No account, no sign-up, no VPN. About ten minutes.
 
-### 1. On the phone
+### 1. Phone
 
-<img src="folddesk/qr-apk.png" width="150" align="right" alt="QR code for the FoldDesk download">
+<img src="folddesk/qr-apk.png" width="132" align="right" alt="QR code for the FoldDesk download">
 
-**[Download FoldDesk.apk](../../releases/latest/download/FoldDesk.apk)** (or scan the code with the phone's
-camera), open the downloaded file, and tap **Install**. The first time, Android asks you to allow installs from
-your browser: allow it, go back, tap Install again.
+**[Download FoldDesk.apk](../../releases/latest/download/FoldDesk.apk)**, or scan the code with the phone's
+camera. Open the downloaded file and tap **Install**. The first time, Android asks you to allow installs from your
+browser: allow it, go back, and tap Install again.
 
-### 2. On the computer
+### 2. Computer
 
-Download the official RustDesk and run it. These links go straight to RustDesk's own installers, signed by
-RustDesk; FoldDesk puts nothing on your computer.
+Install the official RustDesk on the computer you want to control. These links go straight to RustDesk's own
+signed installers; FoldDesk puts nothing on your computer.
 
-| Computer | Download |
-|---|---|
-| **Windows** | **[RustDesk for Windows](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.exe)** |
-| **Mac** (Apple chip: M1 or newer) | **[RustDesk for Mac](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-aarch64.dmg)** |
-| **Mac** (Intel) | **[RustDesk for Intel Mac](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.dmg)** |
-| **Linux**, or a newer version | [All RustDesk downloads](https://github.com/rustdesk/rustdesk/releases/latest) |
+| Windows | Mac, Apple chip | Mac, Intel | Linux |
+|:---:|:---:|:---:|:---:|
+| **[Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.exe)** | **[Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-aarch64.dmg)** | **[Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.dmg)** | [All downloads](https://github.com/rustdesk/rustdesk/releases/latest) |
 
-Then, in RustDesk on the computer:
+Then, in RustDesk:
 
 1. **Set a password:** Settings → Security → unlock → *Set permanent password*. Make it long.
 2. **Mac only:** allow *Screen Recording* and *Accessibility* when RustDesk asks.
-3. Note the **ID** on RustDesk's main window (nine or so digits).
+3. Note the **ID** on the main window.
 
 ### 3. Connect
 
-Open FoldDesk on the phone, type the computer's **ID**, tap Connect, type the **password**. Laptop mode appears by
-itself.
+Open FoldDesk, type the computer's **ID**, then the **password**. Laptop mode starts by itself.
 
-Stuck? The **[step-by-step guide](folddesk/docs/INSTALL.md)** describes every prompt you will see and fixes for
-common problems.
+Something not working? The **[step-by-step guide](folddesk/docs/INSTALL.md)** covers every prompt and the common
+problems (black picture, keys not responding, wrong password).
 
-## What laptop mode does
+## What you get
 
-- **Three layouts, picked automatically:**
-  - Unfolded, opened like a book: the picture on top, a low keyboard with the trackpad beside it.
-  - Unfolded, turned on its side or half folded like a small laptop: the picture above, keyboard and trackpad below.
-  - Cover screen, or any ordinary phone held upright: the picture on top, a phone-style keyboard and a trackpad.
-- **A full PC keyboard** when unfolded: number row, Tab, Caps, arrows, Del, and Ctrl / Win / Alt (Ctrl / Opt / Cmd
-  when the computer is a Mac). Tap a modifier once for the next key, twice to lock it, or hold it.
-- **Shortcut strip:** Esc, Copy, Paste, Undo, Switch app, Search, Screenshot, sending the right keys for Windows,
-  macOS and Linux.
-- **Fn** turns the number row into F1 to F12.
-- **Trackpad:** one finger moves the pointer, tap to click, two-finger tap to right-click, two fingers to scroll,
-  three-finger tap for the middle button, tap then drag to drag.
-- **Trackpad position:** right of the keys, left of the keys, or below them.
-- **The `…` key** opens the menu: disconnect, display settings, hide the keys, picture only, trackpad position,
-  and when laptop mode shows (always, only when half folded, or never).
+<p align="center">
+  <img src="folddesk/readme/features.svg" width="100%" alt="Full PC keyboard. Shortcut strip with Copy, Paste, Undo, Switch app, Search and Screenshot. Fn turns the number row into F1 to F12. A real trackpad: tap to click, two fingers to scroll or right-click, drag. Trackpad right, left or below the keys. One menu for the rest, under the … key.">
+</p>
 
-The picture keeps the computer's own shape, so on most computers there are black bars beside or above it. (The
-pictures at the top were taken on a foldable emulator, with a test computer whose screen was sized to fit.) (An experimental way to
-remove them exists in this repository but is not part of the released app: see
-[SCREEN-HELPER.md](folddesk/docs/SCREEN-HELPER.md).)
+<details>
+<summary><b>Every key and gesture</b></summary>
 
-Tablets and phones turned sideways get RustDesk's normal layout.
+- **Modifiers** (Ctrl, Win/Opt, Alt/Cmd, Shift): tap once for the next key, twice to lock, or hold.
+  The labels follow the computer: Ctrl / Opt / Cmd for a Mac, Ctrl / Win / Alt otherwise.
+- **Shortcut strip:** Esc, Copy, Paste, Undo, Switch app, Search, Screenshot. Each sends the right keys for
+  Windows, macOS or Linux.
+- **Fn:** while it is on, the number row sends F1 to F12.
+- **Trackpad:** one finger moves the pointer · tap to click · two-finger tap to right-click · two fingers to scroll ·
+  three-finger tap for the middle button · tap, then touch again and move, to drag.
+- **The `…` key:** disconnect, display settings, hide the keys, picture only, trackpad position, and when laptop
+  mode shows (always, only when half folded, or never).
+- **Cover screen keyboard:** letters, plus a `123` key for numbers, symbols, Tab, Del and the arrows.
 
-## How the connection works (no Tailscale needed)
+</details>
 
-FoldDesk connects the way RustDesk does. You have three choices and can mix them:
+**Good to know**
 
-| Way | What you type in FoldDesk | Needs | Notes |
-|---|---|---|---|
-| **By ID** (default) | The computer's RustDesk ID | Internet on both | Works from anywhere. RustDesk's public servers introduce the two devices; the session is end-to-end encrypted by RustDesk. |
-| **Same Wi-Fi** | The computer's local address, e.g. `192.168.1.20` | RustDesk → Settings → Security → *Enable direct IP access* | Nothing leaves your home network. |
-| **Private network (Tailscale, WireGuard, …)** | The computer's address on that network | The same setting as above | Private, and works away from home. |
+- The picture keeps the computer's own shape, so on most computers there are black bars beside or above it. The
+  pictures on this page were taken on a foldable emulator with a test computer whose screen was sized to fit.
+- Tablets, and phones turned sideways, get RustDesk's normal layout.
+- Built and tested on a Galaxy Z Fold. Other foldables should work but have not been tried:
+  [tell us](../../issues) how yours looks.
 
-You can also [run your own RustDesk server](https://rustdesk.com/docs/en/self-host/). FoldDesk has the same server
-settings as RustDesk.
+## Ways to connect
+
+| | What you type | Needs |
+|---|---|---|
+| **By ID** (the default) | The computer's RustDesk ID | Internet on both. Works from anywhere; RustDesk's public servers introduce the two devices and RustDesk encrypts the session end to end. |
+| **Same Wi-Fi** | The computer's local address, such as `192.168.1.20` | RustDesk → Settings → Security → *Enable direct IP access*. Nothing leaves your network. |
+| **Private network** (Tailscale, WireGuard, …) | The computer's address on that network | The same setting. Private, and works away from home. |
+
+You can also [run your own RustDesk server](https://rustdesk.com/docs/en/self-host/).
 
 ## Updates
 
-Install [Obtainium](https://github.com/ImranR98/Obtainium), add this page's address, and it will offer each new
-release. Or download the new APK from [Releases](../../releases) and open it: it updates in place.
+FoldDesk does not update itself. Download the newest file from [Releases](../../releases) and open it, or let
+[Obtainium](https://github.com/ImranR98/Obtainium) watch this page for you.
 
 ## Security
 
-Remote desktop software gives whoever has the ID and password full control of the computer. Please read
-**[SECURITY.md](SECURITY.md)**: it lists every risk we know of in FoldDesk, how to check that a download is
-genuine, and how to report a problem privately.
+Remote desktop gives whoever has the ID and password full control of the computer, so use a long password.
+**[SECURITY.md](SECURITY.md)** lists every risk we know of, how to check that a download is genuine, and how to
+report a problem privately.
 
-## Build it yourself
+## For developers
 
-FoldDesk builds like RustDesk's Android app: see [README-RUSTDESK.md](README-RUSTDESK.md) and
-`flutter/build_android.sh`. The laptop mode code is in
-[`flutter/lib/mobile/widgets/laptop_deck.dart`](flutter/lib/mobile/widgets/laptop_deck.dart) and the laptop parts of
-[`flutter/lib/mobile/pages/remote_page.dart`](flutter/lib/mobile/pages/remote_page.dart). This branch is based on
-RustDesk 1.5.3. Contributions: see [CONTRIBUTING.md](folddesk/docs/CONTRIBUTING.md).
+FoldDesk builds like RustDesk's Android app ([README-RUSTDESK.md](README-RUSTDESK.md),
+`flutter/build_android.sh`) and is based on RustDesk 1.5.3. The laptop mode lives in
+[`laptop_deck.dart`](flutter/lib/mobile/widgets/laptop_deck.dart) and the laptop parts of
+[`remote_page.dart`](flutter/lib/mobile/pages/remote_page.dart). Contributions are welcome:
+[CONTRIBUTING.md](folddesk/docs/CONTRIBUTING.md).
 
 ## Licence and credits
 
-FoldDesk is free software under the [GNU AGPL v3](LICENCE), the same licence as RustDesk. All of RustDesk's code
-and copyright notices are kept. "RustDesk" is a trademark of its owners and is used here only to say what FoldDesk
-is based on and works with. "Galaxy Z Fold" is a trademark of Samsung; FoldDesk is not affiliated with Samsung.
+Free software under the [GNU AGPL v3](LICENCE), the same licence as RustDesk, whose code and copyright notices are
+all kept. Thanks to the RustDesk team and contributors.
 
-Thanks to the RustDesk team and contributors for the software this is built on.
+FoldDesk is an independent community project. It is not made, endorsed or supported by RustDesk or Samsung;
+"RustDesk" and "Galaxy Z Fold" are trademarks of their owners, used here only to say what FoldDesk is based on and
+built for. Please report FoldDesk problems [here](../../issues), not to RustDesk.

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="ft fd" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ft">What laptop mode gives you</title>
+<desc id="fd">Full PC keyboard: Number row, Tab, arrows, Del, Ctrl, Win/Opt and Alt/Cmd. Shortcut strip: Copy, Paste, Undo, Switch app, Search and Screenshot. F1 to F12: Fn turns the number row into function keys. A real trackpad: Tap to click. Two fingers to scroll or right-click. Drag. Put it where you like: Trackpad right or left of the keys, or below them. One menu for the rest: Disconnect, display, hide keys, picture only: all under the … key.</desc>
+<rect width="1200" height="360" rx="26" fill="#F1F4F8"/>
+<rect x="52" y="48" width="64" height="64" rx="16" fill="#DCE8FF"/><rect x="64" y="65" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="75" y="65" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="86" y="65" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="97" y="65" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="64" y="76" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="75" y="76" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="86" y="76" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="97" y="76" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="64" y="87" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="75" y="87" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="86" y="87" width="8" height="8" rx="2" fill="#2F6FEB"/><rect x="97" y="87" width="8" height="8" rx="2" fill="#2F6FEB"/>
+<text x="136" y="70" font-size="24" font-weight="700" fill="#101216">Full PC keyboard</text>
+<text x="136" y="100" font-size="19" fill="#3A424C">Number row, Tab, arrows, Del,</text>
+<text x="136" y="126" font-size="19" fill="#3A424C">Ctrl, Win/Opt and Alt/Cmd.</text>
+<rect x="436" y="48" width="64" height="64" rx="16" fill="#DCE8FF"/><rect x="446" y="73" width="12" height="14" rx="4" fill="#2F6FEB"/><rect x="462" y="73" width="12" height="14" rx="4" fill="#2F6FEB"/><rect x="478" y="73" width="12" height="14" rx="4" fill="#2F6FEB"/>
+<text x="520" y="70" font-size="24" font-weight="700" fill="#101216">Shortcut strip</text>
+<text x="520" y="100" font-size="19" fill="#3A424C">Copy, Paste, Undo, Switch app,</text>
+<text x="520" y="126" font-size="19" fill="#3A424C">Search and Screenshot.</text>
+<rect x="820" y="48" width="64" height="64" rx="16" fill="#DCE8FF"/><text x="852" y="89" font-size="24" font-weight="800" fill="#2F6FEB" text-anchor="middle">Fn</text>
+<text x="904" y="70" font-size="24" font-weight="700" fill="#101216">F1 to F12</text>
+<text x="904" y="100" font-size="19" fill="#3A424C">Fn turns the number row</text>
+<text x="904" y="126" font-size="19" fill="#3A424C">into function keys.</text>
+<rect x="52" y="198" width="64" height="64" rx="16" fill="#DCE8FF"/><rect x="65" y="215" width="38" height="30" rx="7" fill="none" stroke="#2F6FEB" stroke-width="4"/><circle cx="84" cy="230" r="4.5" fill="#2F6FEB"/>
+<text x="136" y="220" font-size="24" font-weight="700" fill="#101216">A real trackpad</text>
+<text x="136" y="250" font-size="19" fill="#3A424C">Tap to click. Two fingers to</text>
+<text x="136" y="276" font-size="19" fill="#3A424C">scroll or right-click. Drag.</text>
+<rect x="436" y="198" width="64" height="64" rx="16" fill="#DCE8FF"/><rect x="447" y="217" width="26" height="26" rx="5" fill="#2F6FEB"/><rect x="477" y="217" width="12" height="26" rx="5" fill="none" stroke="#2F6FEB" stroke-width="3.5"/>
+<text x="520" y="220" font-size="24" font-weight="700" fill="#101216">Put it where you like</text>
+<text x="520" y="250" font-size="19" fill="#3A424C">Trackpad right or left of</text>
+<text x="520" y="276" font-size="19" fill="#3A424C">the keys, or below them.</text>
+<rect x="820" y="198" width="64" height="64" rx="16" fill="#DCE8FF"/><circle cx="838" cy="230" r="4.5" fill="#2F6FEB"/><circle cx="852" cy="230" r="4.5" fill="#2F6FEB"/><circle cx="866" cy="230" r="4.5" fill="#2F6FEB"/>
+<text x="904" y="220" font-size="24" font-weight="700" fill="#101216">One menu for the rest</text>
+<text x="904" y="250" font-size="19" fill="#3A424C">Disconnect, display, hide keys,</text>
+<text x="904" y="276" font-size="19" fill="#3A424C">picture only: all under the … key.</text>
+</svg>

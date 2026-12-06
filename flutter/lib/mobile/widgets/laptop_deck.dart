@@ -723,13 +723,14 @@ class _LaptopDeckState extends State<LaptopDeck> {
         for (final s in shortcuts) chip(s),
         _stripKey('Fn', 100, () => setState(() => _fn = !_fn), active: _fn),
       ],
-      if (widget.portrait) ...[
+      // The full strip with the crease across is too crowded for the display
+      // key; hiding the keys for a bigger trackpad is offered everywhere.
+      if (widget.portrait || phoneKeys)
         _toolKey(Icons.monitor_outlined, (_) => widget.onDisplay()),
-        _toolKey(
-            widget.keysHidden ? Icons.keyboard : Icons.keyboard_hide_outlined,
-            (_) => widget.onToggleKeys(),
-            active: widget.keysHidden),
-      ],
+      _toolKey(
+          widget.keysHidden ? Icons.keyboard : Icons.keyboard_hide_outlined,
+          (_) => widget.onToggleKeys(),
+          active: widget.keysHidden),
       _toolKey(Icons.more_horiz, widget.onMenu),
     ]);
     final skin = _skin;

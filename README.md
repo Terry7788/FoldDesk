@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/FoldDesk.apk"><img src="folddesk/readme/download.svg" width="330" alt="Download FoldDesk for Android"></a>
+  <a href="../../releases/latest/download/FoldDesk.apk"><img src="folddesk/readme/download.png" width="345" alt="Download FoldDesk for Android"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ screen, and a real keyboard and trackpad sit below it. It is a fork of the open-
 ## Install
 
 <p align="center">
-  <img src="folddesk/readme/steps.svg" width="100%" alt="1. Phone: download FoldDesk, open the file, tap Install. 2. Computer: install RustDesk, set a password, note the ID. 3. Connect: type the ID; laptop mode starts by itself.">
+  <img src="folddesk/readme/steps.png" width="100%" alt="1. Phone: download FoldDesk, open the file, tap Install. 2. Computer: install RustDesk, set a password, note the ID. 3. Connect: type the ID; laptop mode starts by itself.">
 </p>
 
 No account, no sign-up, no VPN. About ten minutes.
@@ -64,7 +64,7 @@ problems (black picture, keys not responding, wrong password).
 ## What you get
 
 <p align="center">
-  <img src="folddesk/readme/features.svg" width="100%" alt="Full PC keyboard. Shortcut strip with Copy, Paste, Undo, Switch app, Search and Screenshot. Fn turns the number row into F1 to F12. A real trackpad: tap to click, two fingers to scroll or right-click, drag. Trackpad right, left or below the keys. One menu for the rest, under the … key.">
+  <img src="folddesk/readme/features.png" width="100%" alt="Full PC keyboard. Shortcut strip with Copy, Paste, Undo, Switch app, Search and Screenshot. Fn turns the number row into F1 to F12. A real trackpad: tap to click, two fingers to scroll or right-click, drag. Trackpad right, left or below the keys. One menu for the rest, under the … key.">
 </p>
 
 <details>

@@ -51,12 +51,19 @@ String getLaptopMode() {
 Future<void> setLaptopMode(String mode) =>
     bind.mainSetLocalOption(key: kOptionLaptopMode, value: mode);
 
+// "Fit computer screen to phone" (LaptopScreenMatch and the helper in
+// folddesk/vdisplay) is experimental and switched off in released builds:
+// nothing about it is shown and nothing is ever sent. Set this to true to
+// build an app that has it.
+const bool kLaptopScreenHelper = false;
+
 // Whether to ask the computer to reshape its screen: see LaptopScreenMatch.
 const String kOptionLaptopMatchScreen = 'laptop-match-screen';
 
 // Off unless switched on: it sends a request to the computer's port 21120,
 // which only means something where the helper is installed.
 bool getLaptopMatchScreen() =>
+    kLaptopScreenHelper &&
     bind.mainGetLocalOption(key: kOptionLaptopMatchScreen) == 'Y';
 
 Future<void> setLaptopMatchScreen(bool on) => bind.mainSetLocalOption(

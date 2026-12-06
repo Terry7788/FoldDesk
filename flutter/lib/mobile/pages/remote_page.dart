@@ -853,8 +853,9 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         modeItem('Laptop mode: when half folded', kLaptopModeAuto),
         modeItem('Laptop mode: always', kLaptopModeOn),
         modeItem('Laptop mode: off', kLaptopModeOff),
-        const PopupMenuDivider(),
-        PopupMenuItem<String>(
+        if (kLaptopScreenHelper) const PopupMenuDivider(),
+        if (kLaptopScreenHelper)
+          PopupMenuItem<String>(
             value: 'match',
             child: Text(
                 'Fit computer screen to phone: ${_laptopMatchScreen ? 'on' : 'off'}\u2026')),

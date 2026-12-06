@@ -1,5 +1,10 @@
 # The screen helper: no black bars (optional, Mac only)
 
+> **Experimental, and not in the released app.** The FoldDesk you download from Releases has this feature switched
+> off: there is no menu entry for it and it never contacts a helper. This page is for developers who build the app
+> themselves with `kLaptopScreenHelper = true` (in `flutter/lib/mobile/widgets/laptop_deck.dart`). It may become a
+> normal feature later.
+
 A Mac's screen is wide. The space FoldDesk has for it on a phone is usually not, so the picture is shown with
 black bars. The **screen helper** is a small program on the Mac that changes the shape of the Mac's screen to
 match the phone while you are connected, and puts it back afterwards. The whole desktop then fills the space.
@@ -35,8 +40,9 @@ update could stop it working. If it stops, your Mac's normal screen comes back b
 
 ## Install
 
-1. On the Mac, run the set-up line from the [readme](../../README.md#2-on-the-computer) and answer **y** when it
-   offers the screen helper.
+1. On the Mac, run
+   `curl -fsSL https://raw.githubusercontent.com/Terry7788/FoldDesk/folddesk/folddesk/install/mac.sh | bash`
+   and answer **y** when it offers the screen helper. (The script also installs RustDesk if it is missing.)
 2. It prints something like:
 
    ```

@@ -32,18 +32,11 @@ Want to be sure the file is genuine? See "Checking a download" in [SECURITY.md](
 
 ## Windows computer
 
-**Easy way:** download
-[FoldDesk-Windows-Setup.bat](https://github.com/Terry7788/FoldDesk/releases/latest/download/FoldDesk-Windows-Setup.bat)
-and double-click it.
-
-- Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. (The file is a three-line
-  script, not a signed program. You can open it in Notepad to read it first.)
-- A window opens and installs the official RustDesk using winget, Microsoft's own installer tool. Windows asks
-  "Do you want to allow this app to make changes?": click **Yes**.
-- RustDesk opens when it is done.
-
-**By hand instead:** download RustDesk from [rustdesk.com](https://rustdesk.com) and run its installer. The result
-is identical.
+1. Download **[RustDesk for Windows](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.exe)**. This is RustDesk's own installer, from RustDesk's
+   releases.
+2. Run it. Windows asks "Do you want to allow this app to make changes?": click **Yes**. Click **Accept and
+   Install**.
+3. RustDesk opens when it is done.
 
 Then in RustDesk:
 
@@ -53,19 +46,11 @@ Then in RustDesk:
 
 ## Mac
 
-1. Open **Terminal** (press ⌘ Space, type `Terminal`, press Return).
-2. Paste this line and press Return:
-
-   ```
-   curl -fsSL https://raw.githubusercontent.com/Terry7788/FoldDesk/folddesk/folddesk/install/mac.sh | bash
-   ```
-
-3. It downloads the official RustDesk from RustDesk's own releases, checks its signature, puts it in Applications
-   and opens it. It does not ask for your Mac password.
-4. It then offers an optional extra, the screen helper. Answer **n** unless you have read
-   [SCREEN-HELPER.md](SCREEN-HELPER.md). You can add it later by running the same line again.
-
-**By hand instead:** download RustDesk from [rustdesk.com](https://rustdesk.com) and drag it to Applications.
+1. Download RustDesk: **[Apple chip (M1 or newer)](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-aarch64.dmg)** or **[Intel](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.dmg)**. Not sure
+   which? Apple menu → About This Mac: "Chip: Apple…" means Apple chip.
+2. Open the downloaded file and drag **RustDesk** onto **Applications**.
+3. Open RustDesk from Applications. macOS asks whether to open an app downloaded from the internet: click
+   **Open**.
 
 Then in RustDesk:
 
@@ -111,7 +96,7 @@ Useful to know:
 | Keys do nothing (Windows) on a "Run as administrator" window or the login screen | Install RustDesk's service: on RustDesk's main window click **Install**. |
 | No laptop mode | `…` or the laptop icon in the blue bar → *Laptop mode: always*. A phone turned sideways, and tablets, use RustDesk's normal layout. |
 | Keyboard is the wrong size after folding | Fold or unfold fully and wait a second; the layout follows what Android reports about the hinge. |
-| Black bars around the picture | Normal: the computer's screen is a different shape from the space on the phone. [SCREEN-HELPER.md](SCREEN-HELPER.md) removes them on a Mac. |
+| Black bars around the picture | Normal: the computer's screen is a different shape from the space on the phone. |
 | Connection is slow or blurry | `…` → *Display settings* → Image quality. On the same Wi-Fi, connect by local address instead of ID. |
 
 Still stuck? [Open an issue](https://github.com/Terry7788/FoldDesk/issues) and say which phone, which computer and
@@ -122,5 +107,4 @@ what you see. Never post your RustDesk ID or password.
 - **Phone:** long-press the FoldDesk icon → Uninstall.
 - **Windows:** Settings → Apps → RustDesk → Uninstall.
 - **Mac:** quit RustDesk, drag it from Applications to the Bin, and remove it from the two Privacy & Security
-  lists. If you installed the screen helper:
-  `curl -fsSL https://raw.githubusercontent.com/Terry7788/FoldDesk/folddesk/folddesk/install/mac.sh | bash -s -- --remove-helper`
+  lists.

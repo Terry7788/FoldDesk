@@ -21,8 +21,9 @@ This is a volunteer project with no bug bounty and no guaranteed response time.
 - FoldDesk is the RustDesk **Android client** plus laptop-mode screens. Connections, encryption, login and file
   transfer are RustDesk's code, unchanged.
 - FoldDesk adds **no accounts, no analytics, no ads and no servers of its own**. It contacts only what RustDesk
-  contacts (RustDesk's rendezvous and relay servers, or your own) and, if you switch it on, the screen helper on
-  your own computer.
+  contacts (RustDesk's rendezvous and relay servers, or your own).
+- RustDesk's "new version" banner is hidden in FoldDesk, because it leads to RustDesk's app, not this one. FoldDesk
+  does not check for its own updates: use the Releases page or Obtainium.
 - The computer side is the **official RustDesk**, installed from RustDesk. FoldDesk does not ship or modify it.
 
 ## Known risks, most important first
@@ -55,9 +56,10 @@ through its relay. RustDesk encrypts the session end to end, so those servers sh
 they do learn that your devices are connecting, and you depend on them being up and honest. To avoid them, connect
 by IP address on your own network, or run your own RustDesk server.
 
-### 5. The screen helper (optional, Mac)
+### 5. The screen helper (experimental, not in the released app)
 
-Only relevant if you install it. See [SCREEN-HELPER.md](folddesk/docs/SCREEN-HELPER.md).
+The released app has this switched off and never contacts a helper. It is only relevant if you build the app
+yourself with it enabled and install the helper. See [SCREEN-HELPER.md](folddesk/docs/SCREEN-HELPER.md).
 
 - **What it can do:** change the size of one virtual screen on the Mac. It cannot capture the screen, send input,
   read files or run commands.
@@ -82,21 +84,16 @@ Only relevant if you install it. See [SCREEN-HELPER.md](folddesk/docs/SCREEN-HEL
   address you entered, every 30 seconds while connected in laptop mode. It is **off by default** and sends
   nothing until you enter an address. Entering the wrong address sends the key to that device.
 
-### 6. The install scripts
+### 6. Installing RustDesk on the computer
 
-`curl … | bash` and `irm … | iex` run code from the internet. That is convenient and inherently trusting.
+The readme links straight to RustDesk's own installers on RustDesk's GitHub releases. FoldDesk puts nothing on the
+computer. You are trusting RustDesk, exactly as if you had installed it from rustdesk.com.
 
-- The scripts are short and live in [`folddesk/install`](folddesk/install). Read them first, or install RustDesk
-  by hand instead: the result is the same.
-- They fetch from this repository's `folddesk` branch, so they run whatever is there at that moment, not a fixed
-  reviewed version.
-- **Mac script:** never uses `sudo` and refuses to run as root. It downloads RustDesk's disk image from RustDesk's
-  GitHub releases over HTTPS and installs it only if `codesign` verifies the app's signature. It does **not** pin
-  RustDesk's developer identity, so it would accept any validly signed app that RustDesk's release page served.
-- **Windows script:** installs RustDesk through `winget`, relying on Microsoft's package source and its hash
-  check. It needs the administrator prompt that winget raises. This script is new and has had less testing than
-  the Mac one.
-- Neither script changes RustDesk's settings or sets a password for you.
+- The links point at the RustDesk version this FoldDesk release is based on. Newer RustDesk versions work too.
+- One script remains, [`folddesk/install/mac.sh`](folddesk/install/mac.sh), used only for the experimental screen
+  helper. `curl … | bash` runs code from the internet as it is at that moment: read it first. It never uses
+  `sudo`, refuses to run as root, and installs RustDesk only if `codesign` verifies the app (it does not pin
+  RustDesk's developer identity).
 
 ### 7. Permissions RustDesk needs on the computer
 

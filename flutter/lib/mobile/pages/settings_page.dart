@@ -1061,9 +1061,22 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
           tiles: [
             SettingsTile(
                 onPressed: (context) async {
+                  await launchUrl(Uri.parse(kFoldDeskUrl));
+                },
+                title: Text('$kFoldDeskName $version'),
+                value: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('github.com/Terry7788/FoldDesk',
+                      style: TextStyle(
+                        decoration: TextDecoration.underline,
+                      )),
+                ),
+                leading: Icon(Icons.laptop_chromebook)),
+            SettingsTile(
+                onPressed: (context) async {
                   await launchUrl(Uri.parse(url));
                 },
-                title: Text(translate("Version: ") + version),
+                title: Text('Based on $kFoldDeskBase'),
                 value: Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   child: Text('rustdesk.com',
@@ -1097,7 +1110,9 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                 ),
                 leading: Icon(Icons.perm_identity)),
             SettingsTile(
-              title: Text(translate("Privacy Statement")),
+              // RustDesk's statement: it covers the servers a connection by ID
+              // goes through. FoldDesk itself collects nothing.
+              title: Text('${translate("Privacy Statement")} (RustDesk)'),
               onPressed: (context) =>
                   launchUrlString('https://rustdesk.com/privacy.html'),
               leading: Icon(Icons.privacy_tip),
@@ -1207,9 +1222,18 @@ void showThemeSettings(OverlayDialogManager dialogManager) async {
 void showAbout(OverlayDialogManager dialogManager) {
   dialogManager.show((setState, close, context) {
     return CustomAlertDialog(
-      title: Text(translate('About RustDesk')),
+      title: Text('About $kFoldDeskName'),
       content: Wrap(direction: Axis.vertical, spacing: 12, children: [
-        Text('Version: $version'),
+        InkWell(
+            onTap: () async {
+              await launchUrl(Uri.parse(kFoldDeskUrl));
+            },
+            child: Text('github.com/Terry7788/FoldDesk',
+                style: TextStyle(
+                  decoration: TextDecoration.underline,
+                ))),
+        Text('$kFoldDeskName $version'),
+        Text('Based on $kFoldDeskBase'),
         InkWell(
             onTap: () async {
               const url = 'https://rustdesk.com/';

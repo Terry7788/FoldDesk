@@ -28,22 +28,21 @@ your browser: allow it, go back, tap Install again.
 
 ### 2. On the computer
 
-Pick yours. Each one installs the official RustDesk and opens it.
+Download the official RustDesk and run it. These links go straight to RustDesk's own installers, signed by
+RustDesk; FoldDesk puts nothing on your computer.
 
-| Computer | One step |
+| Computer | Download |
 |---|---|
-| **Windows** | Download **[FoldDesk-Windows-Setup.bat](../../releases/latest/download/FoldDesk-Windows-Setup.bat)** and double-click it. |
-| **Mac** | Open the **Terminal** app, paste this line, press Return:<br>`curl -fsSL https://raw.githubusercontent.com/Terry7788/FoldDesk/folddesk/folddesk/install/mac.sh \| bash` |
-| **Linux** | Install RustDesk from [rustdesk.com](https://rustdesk.com). |
+| **Windows** | **[RustDesk for Windows](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.exe)** |
+| **Mac** (Apple chip: M1 or newer) | **[RustDesk for Mac](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-aarch64.dmg)** |
+| **Mac** (Intel) | **[RustDesk for Intel Mac](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.dmg)** |
+| **Linux**, or a newer version | [All RustDesk downloads](https://github.com/rustdesk/rustdesk/releases/latest) |
 
 Then, in RustDesk on the computer:
 
 1. **Set a password:** Settings → Security → unlock → *Set permanent password*. Make it long.
 2. **Mac only:** allow *Screen Recording* and *Accessibility* when RustDesk asks.
 3. Note the **ID** on RustDesk's main window (nine or so digits).
-
-Prefer to do it by hand? Installing RustDesk yourself from [rustdesk.com](https://rustdesk.com) gives exactly the
-same result. The scripts are short: read them in [`folddesk/install`](folddesk/install) before running them.
 
 ### 3. Connect
 
@@ -70,6 +69,10 @@ common problems.
 - **The `…` key** opens the menu: disconnect, display settings, hide the keys, picture only, trackpad position,
   and when laptop mode shows (always, only when half folded, or never).
 
+The picture keeps the computer's own shape, so there are black bars beside or above it. (An experimental way to
+remove them exists in this repository but is not part of the released app: see
+[SCREEN-HELPER.md](folddesk/docs/SCREEN-HELPER.md).)
+
 Tablets and phones turned sideways get RustDesk's normal layout.
 
 ## How the connection works (no Tailscale needed)
@@ -84,21 +87,6 @@ FoldDesk connects the way RustDesk does. You have three choices and can mix them
 
 You can also [run your own RustDesk server](https://rustdesk.com/docs/en/self-host/). FoldDesk has the same server
 settings as RustDesk.
-
-## Optional: no black bars
-
-A computer's screen is rarely the shape of the space the phone has for it, so the picture gets black bars.
-FoldDesk can ask the computer to **reshape its screen to fit the phone**. This needs a small helper on the
-computer and is optional.
-
-| | |
-|---|---|
-| Works on | **Mac** today. Not Windows or Linux yet. |
-| Works over | The same Wi-Fi, or a private network such as Tailscale. **Not** over the open internet. |
-| Set-up | Answer **y** when the Mac set-up line above offers it. It prints an **address** and a **key**. In FoldDesk: `…` → *Fit computer screen to phone* → type them in. |
-
-Read **[the screen helper guide](folddesk/docs/SCREEN-HELPER.md)** first: it explains what it changes on the Mac
-and its risks.
 
 ## Updates
 

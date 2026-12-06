@@ -722,3 +722,11 @@ extension WindowsTargetExt on int {
 }
 
 const kCheckSoftwareUpdateFinish = 'check_software_update_finish';
+
+// FoldDesk: this fork's own name and home. The RustDesk core still reports
+// "RustDesk" as the app name, so the screens people see use these instead.
+const String kFoldDeskName = 'FoldDesk';
+const String kFoldDeskUrl = 'https://github.com/Terry7788/FoldDesk';
+// The RustDesk release this branch is built on. Change it when merging a
+// newer one. (The app's own `version` is FoldDesk's.)
+const String kFoldDeskBase = 'RustDesk 1.5.3';

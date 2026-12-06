@@ -120,6 +120,10 @@ class _ConnectionPageState extends State<ConnectionPage> {
   /// UI for software update.
   /// If _updateUrl] is not empty, shows a button to update the software.
   Widget _buildUpdateUI(String updateUrl) {
+    // FoldDesk: this banner announces new RustDesk releases and leads to
+    // RustDesk's download, which is a different app. FoldDesk's own updates
+    // come from its GitHub releases, so the banner is never shown.
+    updateUrl = '';
     return updateUrl.isEmpty
         ? const SizedBox(height: 0)
         : InkWell(

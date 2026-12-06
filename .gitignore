@@ -60,3 +60,7 @@ flutter/web/
 /third_party/libdrmtap/
 # Local git worktrees
 .worktrees/
+
+# FoldDesk: the readme pictures are part of the repository (the rules above ignore every png and svg)
+!folddesk/**/*.png
+!folddesk/**/*.svg

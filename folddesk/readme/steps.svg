@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">Install in three steps</title>
+  <desc id="d">1. Phone: download FoldDesk, open the file, tap Install. 2. Computer: install RustDesk, set a password, note the ID. 3. Connect: type the ID; laptop mode appears by itself.</desc>
+  <rect width="1200" height="200" rx="26" fill="#F1F4F8"/>
+  <g fill="#2F6FEB" font-size="96" font-weight="800">
+    <text x="56" y="132">1</text>
+    <text x="440" y="132">2</text>
+    <text x="824" y="132">3</text>
+  </g>
+  <g fill="#101216" font-size="27" font-weight="700">
+    <text x="136" y="84">Phone</text>
+    <text x="528" y="84">Computer</text>
+    <text x="912" y="84">Connect</text>
+  </g>
+  <g fill="#3A424C" font-size="21">
+    <text x="136" y="118">Download FoldDesk,</text>
+    <text x="136" y="146">open it, tap Install.</text>
+    <text x="528" y="118">Install RustDesk, set a</text>
+    <text x="528" y="146">password, note the ID.</text>
+    <text x="912" y="118">Type the ID. Laptop</text>
+    <text x="912" y="146">mode starts by itself.</text>
+  </g>
+</svg>

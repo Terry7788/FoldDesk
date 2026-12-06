@@ -87,6 +87,7 @@ Useful to know:
 
 | What you see | Fix |
 |---|---|
+| "App blocked to protect your device" (Google Play Protect) | You have FoldDesk 1.15 or older, which Play Protect refuses. Download the current file from the [Releases page](https://github.com/Terry7788/FoldDesk/releases/latest); from 1.16 on this no longer happens. If it still does, please [open an issue](https://github.com/Terry7788/FoldDesk/issues) with a screenshot. |
 | "App not installed" on the phone | An app with the same name but a different signature is already there (for example a build you made yourself). Uninstall it, then install again. |
 | The download will not open | Open the **Files** app → Downloads → tap `FoldDesk.apk`. |
 | "ID does not exist" | Check the digits. The computer must be on, awake and online, with RustDesk running. |

@@ -45,20 +45,11 @@
             </intent-filter>
         </receiver>
 
-        <service
-            android:name=".InputService"
-            android:enabled="true"
-            android:exported="false"
-            android:label="RustDesk Input"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
+        <!-- FoldDesk: RustDesk's accessibility service (".InputService", which lets someone else control
+             this phone) is not declared. An app installed from a download that can ask for accessibility access
+             is blocked outright by Google Play Protect ("App blocked to protect your device"), and FoldDesk is
+             for controlling computers, not for being controlled. Sharing this phone's screen still works, view
+             only. -->
 
         <activity
             android:name=".MainActivity"

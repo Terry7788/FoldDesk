@@ -648,11 +648,9 @@ class _PermissionCheckerState extends State<PermissionChecker> {
                         bind.mainGetLocalOption(key: "show-scam-warning") != "N"
                     ? () => showScamWarning(context, serverModel)
                     : serverModel.toggleService),
-          PermissionRow(
-            translate("Input Control"),
-            serverModel.inputOk,
-            serverModel.toggleInput,
-          ),
+          // FoldDesk: no "Input Control" row. The accessibility service behind it
+          // is not in this app (see AndroidManifest.xml), so it could never be
+          // switched on.
           PermissionRow(
             translate("Transfer file"),
             serverModel.fileOk,

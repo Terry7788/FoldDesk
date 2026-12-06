@@ -109,8 +109,10 @@ part of what you are installing.
   before typing a password.
 - The on-screen keyboard is drawn by FoldDesk, so the phone's own keyboard app (and any keyboard-based password
   manager or clipboard history) is not involved in what you type to the computer.
-- FoldDesk asks for the same Android permissions as RustDesk. Those for sharing the *phone's* screen are only
-  requested if you start that feature.
+- FoldDesk asks for the same Android permissions as RustDesk, **minus accessibility access**. RustDesk uses that
+  to let someone else control the phone; FoldDesk leaves it out, so nobody can control your phone through
+  FoldDesk. (Google Play Protect also refuses to install downloaded apps that can ask for it.) Sharing the
+  phone's screen, view only, is still there and asks for its permissions only if you start it.
 
 ### 9. Unknown devices
 

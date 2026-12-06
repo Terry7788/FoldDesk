@@ -805,8 +805,9 @@ class _LaptopDeckState extends State<LaptopDeck> {
         return Column(children: [...rows, Expanded(child: trackpad)]);
       }
       // A skin: the tray of keys, then a palm rest with the touchpad in the
-      // middle of it.
-      final padWidth = (c.maxWidth * (compact ? 0.62 : skin.padWidth))
+      // middle of it. The cover screen is too narrow for a palm rest: the
+      // touchpad takes the full width there.
+      final padWidth = (c.maxWidth * (compact ? 1.0 : skin.padWidth))
           .clamp(150.0, c.maxWidth)
           .toDouble();
       final showMark = skin.mark && c.maxWidth >= 520;

@@ -19,6 +19,7 @@ import '../../consts.dart';
 import '../../models/input_model.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
+import 'laptop_skin.dart';
 
 const String kOptionLaptopMode = 'laptop-mode';
 const String kLaptopModeAuto = 'auto';
@@ -153,8 +154,11 @@ class LaptopSplit {
 
   /// The narrow cover screen: upright, with the small keyboard.
   final bool compact;
+
+  /// The cut is on the phone's crease (a skin draws a hinge there).
+  final bool atCrease;
   const LaptopSplit(this.top, this.deckTop, this.portrait,
-      {this.compact = false});
+      {this.compact = false, this.atCrease = false});
 }
 
 /// The split for this screen, or null when laptop mode does not apply.
@@ -182,7 +186,7 @@ LaptopSplit? laptopSplit(MediaQueryData mq, String mode,
         return LaptopSplit(top, top, false);
       }
     }
-    return LaptopSplit(fold.top, fold.bottom, false);
+    return LaptopSplit(fold.top, fold.bottom, false, atCrease: true);
   }
   if (mode != kLaptopModeOn) return null;
   // Upright: the unfolded inner screen, which has an upright crease, or the
@@ -304,6 +308,12 @@ class LaptopDeck extends StatefulWidget {
   /// One of the kLaptopTrackpad values.
   final String trackpad;
 
+  /// How it all looks: see laptop_skin.dart.
+  final LaptopSkin skin;
+
+  /// Draw the skin's hinge strip along the top (the deck starts at the crease).
+  final bool hinge;
+
   const LaptopDeck(
       {Key? key,
       required this.ffi,
@@ -313,7 +323,9 @@ class LaptopDeck extends StatefulWidget {
       required this.keysHidden,
       required this.portrait,
       this.compact = false,
-      this.trackpad = kLaptopTrackpadAuto})
+      this.trackpad = kLaptopTrackpadAuto,
+      this.skin = kLaptopSkinPlain,
+      this.hinge = false})
       : super(key: key);
 
   @override
@@ -321,12 +333,13 @@ class LaptopDeck extends StatefulWidget {
 }
 
 class _LaptopDeckState extends State<LaptopDeck> {
-  static const _bg = Color(0xFF101216);
-  static const _keyColor = Color(0xFF2A2E36);
-  static const _keyDark = Color(0xFF1D2026);
-  static const _keyPressed = Color(0xFF4A5060);
-  static const _text = Color(0xFFE8EAEE);
-  static const _textDim = Color(0xFF8D93A0);
+  LaptopSkin get _skin => widget.skin;
+  Color get _bg => _skin.deck;
+  Color get _keyColor => _skin.key;
+  Color get _keyDark => _skin.mod;
+  Color get _keyPressed => _skin.pressed;
+  Color get _text => _skin.keyText;
+  Color get _textDim => _skin.stripText;
 
   final _mods = {for (final m in _Mod.values) m: _ModState()};
   // Fn turns the number row into F1 to F12.
@@ -590,20 +603,42 @@ class _LaptopDeckState extends State<LaptopDeck> {
         : (shifted && k.shiftLabel != null)
             ? k.shiftLabel!
             : k.label;
+    final skin = _skin;
+    // Letters and numbers, and in a skin the space bar too.
+    final plainKey = mod == null &&
+        (k.char != null || (!skin.plain && k.name == 'VK_SPACE'));
+    // A skin may colour Esc and Enter, spell out delete and return, and
+    // write its labels in lower case.
+    final isReturn = k.name == 'VK_RETURN';
+    final special = (isReturn ? skin.returnKey : null) ??
+        ((isReturn || k.name == 'VK_ESCAPE') ? skin.accent : null);
+    final specialText = (isReturn ? skin.returnText : null) ?? skin.accentText;
+    var shown = label;
+    var icon = k.icon;
+    if (skin.words && (isReturn || k.name == 'VK_BACK')) {
+      shown = isReturn ? 'return' : 'delete';
+      icon = null;
+    }
+    if (!skin.plain && shown.length > 1 && !(_fn && fnKey)) {
+      shown = shown.toLowerCase();
+    }
     return Expanded(
       flex: (k.flex * 100).round(),
       child: _DeckKey(
-        label: label,
+        label: shown,
         corner: (!_fn && fnKey) ? k.fnLabel : null,
-        icon: k.icon,
-        small: small || label.length > 1,
-        color: mod != null || k.char == null ? _keyDark : _keyColor,
+        icon: icon,
+        small: small || shown.length > 1,
+        color: special ?? (plainKey ? _keyColor : _keyDark),
         pressedColor: _keyPressed,
-        textColor: _text,
+        textColor: special != null
+            ? (specialText ?? _text)
+            : (plainKey ? _text : skin.modText),
         active: s?.active ??
             ((k.name == _kCapsKey && _caps) || (k.name == _kSymKey && _sym)),
         locked: s?.latch == _Latch.locked,
         repeat: k.repeat,
+        skin: skin,
         onDown: mod != null ? () => _modDown(mod) : () => _send(k),
         onRepeat: mod != null ? null : () => _send(k),
         onUp: mod != null ? () => _modUp(mod) : null,
@@ -621,10 +656,11 @@ class _LaptopDeckState extends State<LaptopDeck> {
         small: true,
         color: _keyDark,
         pressedColor: _keyPressed,
-        textColor: active ? _text : _textDim,
+        textColor: active ? _skin.modText : _textDim,
         active: active,
         locked: false,
         repeat: false,
+        skin: _skin,
         onDown: onDown,
       ),
     );
@@ -644,6 +680,7 @@ class _LaptopDeckState extends State<LaptopDeck> {
         active: active,
         locked: false,
         repeat: false,
+        skin: _skin,
         onDown: () {},
         onTapUp: onTap,
       ),
@@ -678,60 +715,134 @@ class _LaptopDeckState extends State<LaptopDeck> {
       ],
       _toolKey(Icons.more_horiz, widget.onMenu),
     ]);
+    final skin = _skin;
     final trackpad = Padding(
-      padding: const EdgeInsets.fromLTRB(3, 3, 3, 0),
+      padding:
+          skin.plain ? const EdgeInsets.fromLTRB(3, 3, 3, 0) : EdgeInsets.zero,
       child: _Trackpad(
         ffi: widget.ffi,
+        skin: skin,
         beforeClick: _syncMods,
         afterClick: _modsUsed,
       ),
     );
+    // A skin sets the keys into a tray.
+    Widget tray(Widget child) => skin.plain
+        ? child
+        : Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: skin.tray,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: child,
+          );
+    final body = LayoutBuilder(builder: (context, c) {
+      // What a skin's tray and the gap under it take from the height.
+      final extra = skin.plain ? 0.0 : 18.0;
+      // Keys are at most 44 high, and the trackpad keeps at least 35%.
+      final rowH = compact
+          ? ((c.maxHeight - extra) * 0.65 / 4.85).clamp(28.0, 40.0)
+          : ((c.maxHeight - extra) * 0.65 / 5.7).clamp(26.0, 44.0);
+      final stripH = (rowH * 0.85).clamp(30.0, 38.0);
+      final place = widget.trackpad;
+      final beside = place == kLaptopTrackpadLeft ||
+          place == kLaptopTrackpadRight ||
+          // Auto: beside the keys when the deck is low and wide.
+          (place == kLaptopTrackpadAuto &&
+              !compact &&
+              c.maxWidth >= _kSideDeckWidth - 10 &&
+              c.maxHeight <= _kSideDeckHeight);
+      if (!widget.keysHidden && beside) {
+        // The keys fill the height, the trackpad stands beside them.
+        final left = place == kLaptopTrackpadLeft;
+        final keys = Expanded(
+          child: tray(Column(children: [
+            SizedBox(height: skin.plain ? 32 : 26, child: strip),
+            for (final row in compact ? _compactRows : _rows)
+              Expanded(child: Row(children: [for (final k in row) _key(k)])),
+          ])),
+        );
+        final pad = SizedBox(
+            width: compact
+                ? (c.maxWidth * 0.27).clamp(96.0, 130.0)
+                : (c.maxWidth * 0.26).clamp(150.0, 260.0),
+            child: Padding(
+                padding: skin.plain
+                    ? const EdgeInsets.only(bottom: 2)
+                    : EdgeInsets.only(left: left ? 0 : 8, right: left ? 8 : 0),
+                child: trackpad));
+        return Row(children: left ? [pad, keys] : [keys, pad]);
+      }
+      final rows = [
+        SizedBox(height: stripH, child: strip),
+        if (!widget.keysHidden)
+          for (final row in compact ? _compactRows : _rows)
+            SizedBox(
+                height: rowH,
+                child: Row(children: [for (final k in row) _key(k)])),
+      ];
+      if (skin.plain) {
+        return Column(children: [...rows, Expanded(child: trackpad)]);
+      }
+      // A skin: the tray of keys, then a palm rest with the touchpad in the
+      // middle of it.
+      final padWidth = (c.maxWidth * (compact ? 0.62 : skin.padWidth))
+          .clamp(150.0, c.maxWidth)
+          .toDouble();
+      final showMark = skin.mark && c.maxWidth >= 520;
+      return Column(children: [
+        tray(Column(mainAxisSize: MainAxisSize.min, children: rows)),
+        const SizedBox(height: 8),
+        Expanded(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: showMark
+                  ? Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text('FOLDDESK',
+                          style: TextStyle(
+                              color: skin.markText,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.5)))
+                  : const SizedBox(),
+            ),
+            SizedBox(width: padWidth, child: trackpad),
+            Expanded(
+              child: showMark
+                  ? Align(
+                      alignment: Alignment.bottomRight,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (final on in const [true, false, false])
+                          Container(
+                            width: 7,
+                            height: 7,
+                            margin: const EdgeInsets.only(left: 6),
+                            decoration: BoxDecoration(
+                                color: on ? skin.led : skin.padEdge,
+                                shape: BoxShape.circle),
+                          ),
+                      ]))
+                  : const SizedBox(),
+            ),
+          ]),
+        ),
+      ]);
+    });
     return Container(
       color: _bg,
-      padding: const EdgeInsets.fromLTRB(3, 4, 3, 4),
-      child: LayoutBuilder(builder: (context, c) {
-        // Keys are at most 44 high, and the trackpad keeps at least 35%.
-        final rowH = compact
-            ? (c.maxHeight * 0.65 / 4.85).clamp(28.0, 40.0)
-            : (c.maxHeight * 0.65 / 5.7).clamp(26.0, 44.0);
-        final stripH = (rowH * 0.85).clamp(30.0, 38.0);
-        final place = widget.trackpad;
-        final beside = place == kLaptopTrackpadLeft ||
-            place == kLaptopTrackpadRight ||
-            // Auto: beside the keys when the deck is low and wide.
-            (place == kLaptopTrackpadAuto &&
-                !compact &&
-                c.maxWidth >= _kSideDeckWidth - 10 &&
-                c.maxHeight <= _kSideDeckHeight);
-        if (!widget.keysHidden && beside) {
-          // The keys fill the height, the trackpad stands beside them.
-          final keys = Expanded(
-            child: Column(children: [
-              SizedBox(height: 32, child: strip),
-              for (final row in compact ? _compactRows : _rows)
-                Expanded(child: Row(children: [for (final k in row) _key(k)])),
-            ]),
-          );
-          final pad = SizedBox(
-              width: compact
-                  ? (c.maxWidth * 0.27).clamp(96.0, 130.0)
-                  : (c.maxWidth * 0.26).clamp(150.0, 260.0),
-              child: Padding(
-                  padding: const EdgeInsets.only(bottom: 2), child: trackpad));
-          return Row(
-              children:
-                  place == kLaptopTrackpadLeft ? [pad, keys] : [keys, pad]);
-        }
-        return Column(children: [
-          SizedBox(height: stripH, child: strip),
-          if (!widget.keysHidden)
-            for (final row in compact ? _compactRows : _rows)
-              SizedBox(
-                  height: rowH,
-                  child: Row(children: [for (final k in row) _key(k)])),
-          Expanded(child: trackpad),
-        ]);
-      }),
+      child: Column(children: [
+        if (widget.hinge && !skin.plain) LaptopHinge(skin: skin),
+        Expanded(
+          child: Padding(
+            padding: skin.plain
+                ? const EdgeInsets.fromLTRB(3, 4, 3, 4)
+                : const EdgeInsets.fromLTRB(10, 8, 10, 10),
+            child: body,
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -748,6 +859,7 @@ class _DeckKey extends StatefulWidget {
   final bool active;
   final bool locked;
   final bool repeat;
+  final LaptopSkin skin;
   final VoidCallback onDown;
   final VoidCallback? onRepeat;
   final VoidCallback? onUp;
@@ -764,6 +876,7 @@ class _DeckKey extends StatefulWidget {
     required this.active,
     required this.locked,
     required this.repeat,
+    this.skin = kLaptopSkinPlain,
     required this.onDown,
     this.onRepeat,
     this.onUp,
@@ -817,10 +930,15 @@ class _DeckKeyState extends State<_DeckKey> {
   @override
   Widget build(BuildContext context) {
     final pressed = _pointer != null;
-    final accent = Theme.of(context).colorScheme.primary;
+    final skin = widget.skin;
+    final lit = widget.active && !pressed;
     final bg = pressed
         ? widget.pressedColor
-        : (widget.active ? accent.withOpacity(0.85) : widget.color);
+        : (widget.active
+            ? (skin.active ??
+                Theme.of(context).colorScheme.primary.withOpacity(0.85))
+            : widget.color);
+    final fg = lit ? (skin.activeText ?? widget.textColor) : widget.textColor;
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: _down,
@@ -831,31 +949,40 @@ class _DeckKeyState extends State<_DeckKey> {
         child: Container(
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(skin.keyRadius),
             border: widget.locked
-                ? Border.all(color: Colors.white, width: 1.5)
+                ? Border.all(color: skin.lockBorder, width: 1.5)
                 : null,
+            // A raised key, which sinks while it is pressed.
+            boxShadow: skin.edge == null || pressed
+                ? null
+                : [BoxShadow(color: skin.edge!, offset: const Offset(0, 2))],
           ),
-          child: Stack(children: [
-            if (widget.corner != null)
-              Positioned(
-                left: 5,
-                top: 4,
-                child: Text(widget.corner!,
-                    style: const TextStyle(
-                        color: Color(0xFF9AA1AE), fontSize: 9, height: 1.0)),
-              ),
-            Center(child: _legend()),
-          ]),
+          // The small corner legend only where the key has room for it.
+          child: LayoutBuilder(
+            builder: (context, box) => Stack(children: [
+              if (widget.corner != null &&
+                  box.maxHeight >= 32 &&
+                  box.maxWidth >= 30)
+                Positioned(
+                  left: 5,
+                  top: 4,
+                  child: Text(widget.corner!,
+                      style: TextStyle(
+                          color: skin.cornerText, fontSize: 9, height: 1.0)),
+                ),
+              Center(child: _legend(fg)),
+            ]),
+          ),
         ),
       ),
     );
   }
 
-  Widget _legend() {
+  Widget _legend(Color fg) {
     return Container(
       child: widget.icon != null
-          ? Icon(widget.icon, size: 18, color: widget.textColor)
+          ? Icon(widget.icon, size: 18, color: fg)
           : FittedBox(
               fit: BoxFit.scaleDown,
               child: Padding(
@@ -864,9 +991,9 @@ class _DeckKeyState extends State<_DeckKey> {
                   widget.label,
                   maxLines: 1,
                   style: TextStyle(
-                    color: widget.textColor,
+                    color: fg,
                     fontSize: widget.small ? 12 : 17,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: widget.skin.weight,
                     height: 1.0,
                   ),
                 ),
@@ -881,11 +1008,15 @@ class _DeckKeyState extends State<_DeckKey> {
 /// middle button, and tap-then-hold drags.
 class _Trackpad extends StatefulWidget {
   final FFI ffi;
+  final LaptopSkin skin;
   final VoidCallback beforeClick;
   final VoidCallback afterClick;
 
   const _Trackpad(
-      {required this.ffi, required this.beforeClick, required this.afterClick});
+      {required this.ffi,
+      this.skin = kLaptopSkinPlain,
+      required this.beforeClick,
+      required this.afterClick});
 
   @override
   State<_Trackpad> createState() => _TrackpadState();
@@ -1000,26 +1131,124 @@ class _TrackpadState extends State<_Trackpad> {
   @override
   Widget build(BuildContext context) {
     final touched = _pointers.isNotEmpty;
-    return Listener(
+    final skin = widget.skin;
+    final surface = Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: _down,
       onPointerMove: _move,
       onPointerUp: _up,
       onPointerCancel: _up,
       child: Container(
-        decoration: BoxDecoration(
-          color: touched ? const Color(0xFF23262D) : const Color(0xFF1B1E24),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF30343D)),
-        ),
+        color: touched ? skin.padTouched : skin.pad,
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: const FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-              'Tap to click \u00B7 two fingers to scroll or right-click',
-              maxLines: 1,
-              style: TextStyle(color: Color(0xFF8D93A0), fontSize: 11)),
+        child: skin.plain
+            ? const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                    'Tap to click \u00B7 two fingers to scroll or right-click',
+                    maxLines: 1,
+                    style: TextStyle(color: Color(0xFF8D93A0), fontSize: 11)),
+              )
+            : null,
+      ),
+    );
+    final radius = BorderRadius.circular(skin.plain ? 12 : 14);
+    return Container(
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: skin.padEdge, width: skin.plain ? 1 : 1.5),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Column(children: [
+          Expanded(child: surface),
+          // A skin's click buttons: hold one and move a finger on the pad
+          // above to drag.
+          if (skin.buttons)
+            SizedBox(
+              height: 28,
+              child: Row(children: [
+                _button(MouseButtons.left, divider: true),
+                _button(MouseButtons.right),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _button(MouseButtons button, {bool divider = false}) {
+    return Expanded(
+      child: _PadButton(
+        skin: widget.skin,
+        divider: divider,
+        onDown: () {
+          widget.beforeClick();
+          inputModel.sendMouse('down', button);
+        },
+        onUp: () async {
+          await inputModel.sendMouse('up', button);
+          if (mounted) widget.afterClick();
+        },
+      ),
+    );
+  }
+}
+
+class _PadButton extends StatefulWidget {
+  final LaptopSkin skin;
+  final bool divider;
+  final VoidCallback onDown;
+  final VoidCallback onUp;
+
+  const _PadButton(
+      {required this.skin,
+      required this.divider,
+      required this.onDown,
+      required this.onUp});
+
+  @override
+  State<_PadButton> createState() => _PadButtonState();
+}
+
+class _PadButtonState extends State<_PadButton> {
+  int? _pointer;
+
+  void _release(PointerEvent e) {
+    if (_pointer != e.pointer) return;
+    _pointer = null;
+    widget.onUp();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    // Never leave a mouse button held down on the computer.
+    if (_pointer != null) widget.onUp();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final skin = widget.skin;
+    final edge = BorderSide(color: skin.padEdge, width: 1.5);
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: (e) {
+        if (_pointer != null || _isAccessibilityEcho(e)) return;
+        _pointer = e.pointer;
+        HapticFeedback.selectionClick();
+        widget.onDown();
+        setState(() {});
+      },
+      onPointerUp: _release,
+      onPointerCancel: _release,
+      child: Container(
+        decoration: BoxDecoration(
+          color: _pointer != null ? skin.padTouched : skin.pad,
+          border:
+              Border(top: edge, right: widget.divider ? edge : BorderSide.none),
         ),
       ),
     );

@@ -26,6 +26,7 @@ import '../../utils/image.dart';
 import '../widgets/dialog.dart';
 import '../widgets/custom_scale_widget.dart';
 import '../widgets/laptop_deck.dart';
+import '../widgets/laptop_skin.dart';
 
 final initText = '1' * 1024;
 
@@ -114,6 +115,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   bool _laptopCompact = false;
   bool _laptopMatchScreen = getLaptopMatchScreen();
   String _laptopTrackpad = getLaptopTrackpad();
+  LaptopSkin _laptopSkin = getLaptopSkin();
   late final LaptopScreenMatch _screenMatch = LaptopScreenMatch(widget.id)
     ..onChange = () {
       if (!mounted) return;
@@ -674,7 +676,10 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       area =
           Size(width, usable - laptopFixedDeck(mq.size.width, _laptopTrackpad));
     }
-    _screenMatch.want(area);
+    // A skin's bezel takes a little of that room.
+    final bezel = LaptopBezel.inset(_laptopSkin);
+    _screenMatch.want(
+        Size(area.width - bezel.width, area.height - bezel.height));
     _screenMatch.seen(_remoteAspect);
   }
 
@@ -691,6 +696,10 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   // The remote picture for laptop mode. It reports its own size, so that the
   // picture is fitted to this area and not to the whole screen.
   Widget _laptopPicture() {
+    return LaptopBezel(skin: _laptopSkin, child: _laptopPictureInner());
+  }
+
+  Widget _laptopPictureInner() {
     return LayoutBuilder(builder: (ctx, constraints) {
       final size = constraints.biggest;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -754,7 +763,10 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                     initialEntries: [
                       OverlayEntry(builder: (context) {
                         return Container(
-                          color: kColorCanvas,
+                          // A skin's lid colour runs up under the status bar.
+                          color: _laptopSkin.plain
+                              ? kColorCanvas
+                              : _laptopSkin.lid,
                           child: SafeArea(
                             bottom: false,
                             child: _laptopPicture(),
@@ -780,6 +792,8 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                   portrait: split.portrait,
                   compact: split.compact,
                   trackpad: _laptopTrackpad,
+                  skin: _laptopSkin,
+                  hinge: split.atCrease,
                 ),
               ),
             // While the computer's screen changes shape the picture jumps
@@ -847,6 +861,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
             value: 'keys',
             child: Text(_laptopKeysHidden ? 'Show keys' : 'Hide keys')),
         const PopupMenuItem(value: 'picture', child: Text('Picture only')),
+        const PopupMenuItem(value: 'skins', child: Text('Skins\u2026')),
         const PopupMenuItem(
             value: 'trackpad', child: Text('Trackpad position\u2026')),
         const PopupMenuDivider(),
@@ -883,6 +898,9 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         break;
       case 'trackpad':
         _showLaptopTrackpadMenu(pos);
+        break;
+      case 'skins':
+        _openLaptopSkins();
         break;
       case 'match':
         _showLaptopHelperDialog();
@@ -977,6 +995,15 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     await _screenMatch.save(h, k);
     await setLaptopMatchScreen(on);
     if (mounted) setState(() => _laptopMatchScreen = on);
+  }
+
+  // The skins page: every skin as a small drawing, tap one to choose it.
+  void _openLaptopSkins() async {
+    final skin = await Navigator.of(context).push<LaptopSkin>(MaterialPageRoute(
+        builder: (_) => LaptopSkinPage(current: _laptopSkin)));
+    if (skin == null || !mounted) return;
+    setLaptopSkin(skin);
+    setState(() => _laptopSkin = skin);
   }
 
   void _showLaptopTrackpadMenu(Offset pos) async {

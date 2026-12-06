@@ -77,12 +77,14 @@ problems (black picture, keys not responding, wrong password).
 - **Fn:** while it is on, the number row sends F1 to F12.
 - **Trackpad:** one finger moves the pointer · tap to click · two-finger tap to right-click · two fingers to scroll ·
   three-finger tap for the middle button · tap, then touch again and move, to drag.
-- **The `…` key:** disconnect, display settings, hide the keys, picture only, skins, trackpad position, and when
+- **The `…` key:** disconnect, display settings, hide the keys, picture only, skins, simple keyboard, trackpad position, and when
   laptop mode shows (always, only when half folded, or never).
 - **Skins** (`…` → Skins): dress the phone up as a small laptop, with a bezel round the screen, keys set into a
   tray and a touchpad on a palm rest. Graphite (dark), Chalk (off-white) and Aluminium (silver, phone-style keys),
   or no skin for the plain look in the pictures above. Graphite and Chalk add real left and right click buttons.
 - **Cover screen keyboard:** letters, plus a `123` key for numbers, symbols, Tab, Del and the arrows.
+- **Simple keyboard** (`…` → Simple keyboard): the same big phone-style keys on the unfolded screen, for when the
+  full PC keyboard is more than you need. `…` → Full keyboard brings every key back.
 
 </details>
 

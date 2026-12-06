@@ -116,6 +116,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   bool _laptopMatchScreen = getLaptopMatchScreen();
   String _laptopTrackpad = getLaptopTrackpad();
   LaptopSkin _laptopSkin = getLaptopSkin();
+  bool _laptopSimpleKeys = getLaptopSimpleKeys();
   late final LaptopScreenMatch _screenMatch = LaptopScreenMatch(widget.id)
     ..onChange = () {
       if (!mounted) return;
@@ -791,6 +792,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                   keysHidden: _laptopKeysHidden,
                   portrait: split.portrait,
                   compact: split.compact,
+                  simple: _laptopSimpleKeys,
                   trackpad: _laptopTrackpad,
                   skin: _laptopSkin,
                   hinge: split.atCrease,
@@ -862,6 +864,13 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
             child: Text(_laptopKeysHidden ? 'Show keys' : 'Hide keys')),
         const PopupMenuItem(value: 'picture', child: Text('Picture only')),
         const PopupMenuItem(value: 'skins', child: Text('Skins\u2026')),
+        // The cover screen has the simple keyboard anyway.
+        if (!_laptopCompact)
+          PopupMenuItem(
+              value: 'simple',
+              child: Text(_laptopSimpleKeys
+                  ? 'Full keyboard'
+                  : 'Simple keyboard')),
         const PopupMenuItem(
             value: 'trackpad', child: Text('Trackpad position\u2026')),
         const PopupMenuDivider(),
@@ -901,6 +910,10 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         break;
       case 'skins':
         _openLaptopSkins();
+        break;
+      case 'simple':
+        setLaptopSimpleKeys(!_laptopSimpleKeys);
+        setState(() => _laptopSimpleKeys = !_laptopSimpleKeys);
         break;
       case 'match':
         _showLaptopHelperDialog();

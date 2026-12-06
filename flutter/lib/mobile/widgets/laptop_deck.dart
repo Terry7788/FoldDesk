@@ -117,6 +117,16 @@ String getLaptopTrackpad() {
 Future<void> setLaptopTrackpad(String v) =>
     bind.mainSetLocalOption(key: kOptionLaptopTrackpad, value: v);
 
+// Simple keyboard: the cover screen's phone-style keys on the unfolded screen
+// too, in place of the full PC keyboard.
+const String kOptionLaptopSimpleKeys = 'laptop-simple-keys';
+
+bool getLaptopSimpleKeys() =>
+    bind.mainGetLocalOption(key: kOptionLaptopSimpleKeys) == 'Y';
+
+Future<void> setLaptopSimpleKeys(bool on) => bind.mainSetLocalOption(
+    key: kOptionLaptopSimpleKeys, value: on ? 'Y' : 'N');
+
 Iterable<ui.DisplayFeature> _folds(MediaQueryData mq) =>
     mq.displayFeatures.where((f) =>
         f.type == ui.DisplayFeatureType.fold ||
@@ -305,6 +315,10 @@ class LaptopDeck extends StatefulWidget {
   /// Cover screen: the small keyboard.
   final bool compact;
 
+  /// The phone-style keys on a big screen too (the cover screen always has
+  /// them).
+  final bool simple;
+
   /// One of the kLaptopTrackpad values.
   final String trackpad;
 
@@ -323,6 +337,7 @@ class LaptopDeck extends StatefulWidget {
       required this.keysHidden,
       required this.portrait,
       this.compact = false,
+      this.simple = false,
       this.trackpad = kLaptopTrackpadAuto,
       this.skin = kLaptopSkinPlain,
       this.hinge = false})
@@ -696,9 +711,11 @@ class _LaptopDeckState extends State<LaptopDeck> {
     // The small keyboard keeps the strip to what a phone keyboard lacks: Esc
     // and the modifiers. No shortcuts and no Fn there.
     final mac = _peerIsMac;
+    // The phone-style keys: always on the cover screen, by choice elsewhere.
+    final phoneKeys = compact || widget.simple;
     final strip = Row(children: [
       _key(_esc, small: true),
-      if (compact) ...[
+      if (phoneKeys) ...[
         _key(const _KeyDef.mod('Ctrl', _Mod.ctrl)),
         _key(_KeyDef.mod(mac ? 'Opt' : 'Win', mac ? _Mod.alt : _Mod.command)),
         _key(_KeyDef.mod(mac ? 'Cmd' : 'Alt', mac ? _Mod.command : _Mod.alt)),
@@ -741,8 +758,9 @@ class _LaptopDeckState extends State<LaptopDeck> {
       // What a skin's tray and the gap under it take from the height.
       final extra = skin.plain ? 0.0 : 18.0;
       // Keys are at most 44 high, and the trackpad keeps at least 35%.
-      final rowH = compact
-          ? ((c.maxHeight - extra) * 0.65 / 4.85).clamp(28.0, 40.0)
+      final rowH = phoneKeys
+          ? ((c.maxHeight - extra) * 0.65 / 4.85)
+              .clamp(28.0, compact ? 40.0 : 48.0)
           : ((c.maxHeight - extra) * 0.65 / 5.7).clamp(26.0, 44.0);
       final stripH = (rowH * 0.85).clamp(30.0, 38.0);
       final place = widget.trackpad;
@@ -759,7 +777,7 @@ class _LaptopDeckState extends State<LaptopDeck> {
         final keys = Expanded(
           child: tray(Column(children: [
             SizedBox(height: skin.plain ? 32 : 26, child: strip),
-            for (final row in compact ? _compactRows : _rows)
+            for (final row in phoneKeys ? _compactRows : _rows)
               Expanded(child: Row(children: [for (final k in row) _key(k)])),
           ])),
         );
@@ -777,7 +795,7 @@ class _LaptopDeckState extends State<LaptopDeck> {
       final rows = [
         SizedBox(height: stripH, child: strip),
         if (!widget.keysHidden)
-          for (final row in compact ? _compactRows : _rows)
+          for (final row in phoneKeys ? _compactRows : _rows)
             SizedBox(
                 height: rowH,
                 child: Row(children: [for (final k in row) _key(k)])),
